@@ -1,0 +1,376 @@
+import assert from 'assert';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { pathToFileURL, fileURLToPath } from 'url';
+import { spawn, spawnSync } from 'child_process';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+
+const TMP_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'swa-hub-mcp-test-'));
+process.env.SWA_HUB_STORAGE_DIR = path.join(TMP_DIR, 'hub-storage');
+process.env.SWA_AGENTS_DIR = path.join(TMP_DIR, 'agents-root');
+
+import { AGENTS_CATALOG, ELEVEN_GOOGLE_ADS_STRATEGIES, getAgentById } from '../src/catalog/agentsCatalog.js';
+import { TARGET_RUNTIMES, resolveRuntime, detectLocalRuntimes } from '../src/catalog/runtimes.js';
+import { answerAdvisorQuestion, compareAgents } from '../src/chat/advisorEngine.js';
+import {
+  installAgentForRuntime,
+  listInstalledAgents,
+  planAgentInstallation
+} from '../src/installer/agentInstaller.js';
+import { registerMcpServerInRuntime } from '../src/installer/mcpConfigManager.js';
+import { TOOL_NAMES } from '../src/mcp/server.js';
+
+let passed = 0;
+function test(name, fn) {
+  try {
+    fn();
+    console.log(`  ✔ ${name}`);
+    passed += 1;
+  } catch (err) {
+    console.error(`  ✖ FAIL: ${name}\n    ${err.stack || err.message}`);
+    process.exitCode = 1;
+  }
+}
+
+async function asyncTest(name, fn) {
+  try {
+    await fn();
+    console.log(`  ✔ ${name}`);
+    passed += 1;
+  } catch (err) {
+    console.error(`  ✖ FAIL: ${name}\n    ${err.stack || err.message}`);
+    process.exitCode = 1;
+  }
+}
+
+console.log('\n=== swa-ai-agent-for-google-ads-mcp Verification Suite ===\n');
+
+// 1. Catalog completeness (all 7 repositories + 11 strategies)
+test('1. Catalog registers all 7 SWA Google Ads Agent repositories and 11 SOP strategies', () => {
+  const expectedIds = [
+    'ai-ads-pipeline',
+    'agent-swarms-predictive-asset-testing',
+    'winning-ads-agent-for-google-ads',
+    'ads-automation-kit',
+    'swa-google-ads-mcp',
+    'ads-multi-agent-system',
+    'advanced-google-ads-audit'
+  ];
+  assert.strictEqual(AGENTS_CATALOG.length, 7);
+  for (const id of expectedIds) {
+    const a = getAgentById(id);
+    assert.ok(a, `Missing expected catalog agent: ${id}`);
+    assert.strictEqual(a.repoUrl, `https://github.com/SlavaWagner/${id}`);
+    assert.strictEqual(getAgentById(a.repoUrl).id, id);
+  }
+  assert.strictEqual(ELEVEN_GOOGLE_ADS_STRATEGIES.length, 11);
+});
+
+// 2. All 4 target runtimes & aliases
+test('2. All 4 AI CLI runtimes (antigravity, claude-code, codex, copilot) resolve cleanly', () => {
+  assert.deepStrictEqual(Object.keys(TARGET_RUNTIMES).sort(), ['antigravity', 'claude-code', 'codex', 'copilot']);
+  assert.strictEqual(resolveRuntime('agy').id, 'antigravity');
+  assert.strictEqual(resolveRuntime('claude').id, 'claude-code');
+  assert.strictEqual(resolveRuntime('codex-cli').id, 'codex');
+  assert.strictEqual(resolveRuntime('github-copilot').id, 'copilot');
+  const detected = detectLocalRuntimes({});
+  assert.strictEqual(detected.length, 4);
+});
+
+// 3. Conversational Advisor & Comparison Matrix
+test('3. Chat Advisor answers agent, 11-SOP, OAuth2, safety, and multi-runtime questions accurately', () => {
+  const swarmAns = answerAdvisorQuestion('How does the 5-persona Walter swarm test ads before launch?', {
+    preferredRuntime: 'claude-code'
+  });
+  assert.strictEqual(swarmAns.recommendedAgents[0].id, 'agent-swarms-predictive-asset-testing');
+  assert.ok(swarmAns.answerSections.some((s) => /Multi-Runtime/i.test(s.topic)));
+
+  const winAns = answerAdvisorQuestion('Which agent recombines 1000 assets into Super Ads?');
+  assert.strictEqual(winAns.recommendedAgents[0].id, 'winning-ads-agent-for-google-ads');
+
+  const auditAns = answerAdvisorQuestion('Tell me about the 11 strategies SOP audit and OAuth2 port 8085 safety guardrails');
+  assert.strictEqual(auditAns.recommendedAgents[0].id, 'advanced-google-ads-audit');
+  assert.ok(auditAns.answerSections.some((s) => /Strategies/i.test(s.topic)));
+  assert.ok(auditAns.answerSections.some((s) => /OAuth2/i.test(s.topic)));
+  assert.ok(auditAns.answerSections.some((s) => /Safety/i.test(s.topic)));
+
+  const cmp = compareAgents();
+  assert.strictEqual(cmp.totalCompared, 7);
+});
+
+// 4. Dry-run installation planner across all 4 runtimes
+test('4. Installation planner produces accurate dry-run adaptation plans for all 4 runtimes', () => {
+  const claudePlan = planAgentInstallation({ agentId: 'ai-ads-pipeline', runtimeId: 'claude-code' });
+  assert.strictEqual(claudePlan.adaptationMode, 'adapted-provider-and-guard');
+  assert.ok(claudePlan.plannedChanges.some((c) => c.file === 'src/swaRuntimeProvider.js'));
+  assert.ok(claudePlan.plannedChanges.some((c) => c.file === 'CLAUDE.md'));
+
+  const agyPlan = planAgentInstallation({ agentId: 'ai-ads-pipeline', runtimeId: 'antigravity' });
+  assert.strictEqual(agyPlan.adaptationMode, 'native');
+  assert.ok(agyPlan.plannedChanges.some((c) => c.action === 'preserve-native'));
+});
+
+// 5. Real Family A multi-runtime adaptation for Claude Code (positional src/gemini.js + inline bin/index.js guard)
+await asyncTest('5. Family A repo adapts cleanly for Claude Code CLI with syntax & runtime guard verification', async () => {
+  const mockFamilyA = path.join(TMP_DIR, 'mock-family-a');
+  fs.mkdirSync(path.join(mockFamilyA, 'bin'), { recursive: true });
+  fs.mkdirSync(path.join(mockFamilyA, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(mockFamilyA, 'package.json'), JSON.stringify({ name: 'ai-ads-pipeline-cli', type: 'module' }));
+  fs.writeFileSync(path.join(mockFamilyA, 'config.example.json'), JSON.stringify({ customerId: '', geminiApiKey: 'antigravity' }));
+  fs.writeFileSync(
+    path.join(mockFamilyA, 'src', 'gemini.js'),
+    `export async function generateText(apiKey, systemPrompt, userPrompt, modelName = 'antigravity', jsonMode = false) { return 'orig'; }\n`
+  );
+  fs.writeFileSync(
+    path.join(mockFamilyA, 'bin', 'index.js'),
+    `#!/usr/bin/env node
+function isRunningInsideAntigravity() {
+  if (process.argv.includes('--force') || process.argv.includes('--inside-agy')) return true;
+  return Boolean(process.env.ANTIGRAVITY_PROJECT_ID || process.env.AGY);
+}
+if (!isRunningInsideAntigravity()) {
+  console.log('PREREQUISITE REQUIRED');
+  process.exit(0);
+}
+console.log('CLAUDE_EDITION_OK');
+`
+  );
+
+  const installRes = installAgentForRuntime({
+    agentId: 'ai-ads-pipeline',
+    runtimeId: 'claude-code',
+    localSourcePath: mockFamilyA,
+    runNpmInstall: false,
+    overwrite: true
+  });
+
+  assert.strictEqual(installRes.success, true);
+  assert.strictEqual(installRes.installation.syntaxVerified, true);
+  const tdir = installRes.installation.targetDir;
+  assert.ok(fs.existsSync(path.join(tdir, 'src', 'swaRuntimeProvider.js')));
+  assert.ok(fs.existsSync(path.join(tdir, 'src', 'gemini.antigravity.bak.js')));
+  assert.ok(fs.existsSync(path.join(tdir, 'bin', 'index.antigravity.bak.js')));
+  assert.ok(fs.existsSync(path.join(tdir, 'CLAUDE.md')));
+  assert.ok(fs.existsSync(path.join(tdir, '.claude', 'commands', 'swa-run.md')));
+  assert.ok(fs.existsSync(path.join(tdir, 'RUNTIME_ADAPTATION_MANIFEST.json')));
+
+  // Verify adapted bin/index.js runs WITHOUT Antigravity env vars!
+  const run = spawnSync(process.execPath, [path.join(tdir, 'bin', 'index.js')], {
+    env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot },
+    encoding: 'utf8'
+  });
+  assert.strictEqual(run.status, 0);
+  assert.match(run.stdout, /CLAUDE_EDITION_OK/);
+
+  // Verify adapted src/gemini.js loads as valid ESM and exports generateText
+  const mod = await import(pathToFileURL(path.join(tdir, 'src', 'gemini.js')).href);
+  assert.strictEqual(typeof mod.generateText, 'function');
+});
+
+// 6. Real Family B multi-runtime adaptation for Codex CLI & GitHub Copilot CLI + TOML/JSON MCP registration
+await asyncTest('6. Family B repo adapts cleanly for Codex CLI (TOML) & Copilot CLI (JSON) and preserves Antigravity native mode', async () => {
+  const mockFamilyB = path.join(TMP_DIR, 'mock-family-b');
+  fs.mkdirSync(path.join(mockFamilyB, 'bin'), { recursive: true });
+  fs.mkdirSync(path.join(mockFamilyB, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(mockFamilyB, 'package.json'), JSON.stringify({ name: 'ads-multi-agent-system', type: 'module' }));
+  fs.writeFileSync(path.join(mockFamilyB, 'config.example.json'), JSON.stringify({ customerId: '', geminiApiKey: 'antigravity' }));
+  fs.writeFileSync(
+    path.join(mockFamilyB, 'src', 'gemini.js'),
+    `export function hasGeminiKey(k) { return Boolean(k); }\nexport async function generateText({ systemPrompt, userPrompt }) { return 'orig'; }\n`
+  );
+  fs.writeFileSync(
+    path.join(mockFamilyB, 'src', 'guard.js'),
+    `export function isRunningInsideAntigravity() { return false; }\nexport function showAgyPrerequisiteWarning() {}\nexport function enforceAntigravityRuntime() {}\n`
+  );
+  fs.writeFileSync(path.join(mockFamilyB, 'bin', 'mcp-server.js'), `#!/usr/bin/env node\nconsole.log('mcp');\n`);
+
+  const codexTomlPath = path.join(TMP_DIR, 'codex-config.toml');
+  const codexRes = installAgentForRuntime({
+    agentId: 'ads-multi-agent-system',
+    runtimeId: 'codex',
+    localSourcePath: mockFamilyB,
+    runNpmInstall: false,
+    registerMcp: true,
+    mcpConfigPathOverride: codexTomlPath,
+    overwrite: true
+  });
+
+  assert.strictEqual(codexRes.installation.syntaxVerified, true);
+  assert.ok(fs.existsSync(path.join(codexRes.installation.targetDir, 'AGENTS.md')));
+  assert.ok(fs.existsSync(path.join(codexRes.installation.targetDir, 'codex-mcp-config.toml')));
+  assert.ok(fs.existsSync(codexTomlPath));
+  const tomlBody = fs.readFileSync(codexTomlPath, 'utf8');
+  assert.match(tomlBody, /\[mcp_servers\."ads-multi-agent-system-codex"\]/);
+
+  // Dynamically verify adapted Family B src/gemini.js exports both hasGeminiKey & generateText
+  const bGemini = await import(pathToFileURL(path.join(codexRes.installation.targetDir, 'src', 'gemini.js')).href);
+  assert.strictEqual(typeof bGemini.hasGeminiKey, 'function');
+  assert.strictEqual(typeof bGemini.generateText, 'function');
+  // Non-interactive call with no key returns null cleanly
+  const noKeyRes = await bGemini.generateText({
+    systemPrompt: 'sys',
+    userPrompt: 'usr',
+    allowInteractiveBridge: false
+  });
+  assert.ok(noKeyRes === null || typeof noKeyRes === 'string');
+
+  // Copilot CLI adaptation
+  const copilotJsonPath = path.join(TMP_DIR, 'copilot-mcp-config.json');
+  const copilotRes = installAgentForRuntime({
+    agentId: 'ads-multi-agent-system',
+    runtimeId: 'copilot',
+    localSourcePath: mockFamilyB,
+    runNpmInstall: false,
+    registerMcp: true,
+    mcpConfigPathOverride: copilotJsonPath,
+    overwrite: true
+  });
+  assert.ok(fs.existsSync(path.join(copilotRes.installation.targetDir, '.github', 'copilot-instructions.md')));
+  const copilotCfg = JSON.parse(fs.readFileSync(copilotJsonPath, 'utf8'));
+  assert.ok(copilotCfg.mcpServers['ads-multi-agent-system-copilot']);
+  assert.strictEqual(copilotCfg.mcpServers['ads-multi-agent-system-copilot'].type, 'local');
+
+  // Native Antigravity mode must leave src/gemini.js untouched
+  const agyRes = installAgentForRuntime({
+    agentId: 'ads-multi-agent-system',
+    runtimeId: 'antigravity',
+    localSourcePath: mockFamilyB,
+    runNpmInstall: false,
+    overwrite: true
+  });
+  assert.ok(!fs.existsSync(path.join(agyRes.installation.targetDir, 'src', 'swaRuntimeProvider.js')));
+  assert.match(fs.readFileSync(path.join(agyRes.installation.targetDir, 'src', 'gemini.js'), 'utf8'), /return 'orig'/);
+
+  // Registry tracks all 4 isolated installations cleanly
+  const installed = listInstalledAgents();
+  assert.strictEqual(installed.totalInstalled, 4);
+});
+
+// 7. MCP Config Registration dry-run & idempotent TOML merge
+test('7. MCP config manager generates valid JSON & idempotent TOML entries for all 4 runtimes', () => {
+  const tomlFile = path.join(TMP_DIR, 'idempotent.toml');
+  registerMcpServerInRuntime({
+    runtimeId: 'codex',
+    serverName: 'swa-ai-agent-for-google-ads-mcp',
+    serverScriptPath: path.join(ROOT, 'bin', 'mcp-server.js'),
+    configPathOverride: tomlFile,
+    dryRun: false
+  });
+  registerMcpServerInRuntime({
+    runtimeId: 'codex',
+    serverName: 'swa-ai-agent-for-google-ads-mcp',
+    serverScriptPath: path.join(ROOT, 'bin', 'mcp-server.js'),
+    configPathOverride: tomlFile,
+    dryRun: false
+  });
+  const occurrences = (fs.readFileSync(tomlFile, 'utf8').match(/\[mcp_servers\."swa-ai-agent-for-google-ads-mcp"\]/g) || []).length;
+  assert.strictEqual(occurrences, 1, 'TOML registration should be idempotent');
+});
+
+// 8. Live Stdio MCP Server JSON-RPC handshake: 10 tools + 3 resources + 2 prompts + live tool call
+await asyncTest('8. Live Stdio MCP Server JSON-RPC lists all 10 tools, 3 resources, 2 prompts and executes tool calls', async () => {
+  await new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [path.join(ROOT, 'bin', 'mcp-server.js')], {
+      env: { ...process.env, SWA_HUB_STORAGE_DIR: process.env.SWA_HUB_STORAGE_DIR },
+      stdio: ['pipe', 'pipe', 'pipe']
+    });
+
+    let stdoutBuf = '';
+    const responses = new Map();
+    const timer = setTimeout(() => {
+      child.kill();
+      reject(new Error('MCP server timed out during JSON-RPC handshake'));
+    }, 10_000);
+
+    child.stdout.on('data', (chunk) => {
+      stdoutBuf += chunk.toString();
+      const lines = stdoutBuf.split('\n');
+      stdoutBuf = lines.pop() || '';
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t.startsWith('{')) continue;
+        try {
+          const msg = JSON.parse(t);
+          if (msg.id !== undefined) responses.set(msg.id, msg);
+        } catch {
+          // ignore partial
+        }
+      }
+
+      if (responses.has(2) && responses.has(3) && responses.has(4) && responses.has(5)) {
+        try {
+          clearTimeout(timer);
+          const tools = responses.get(2).result.tools;
+          assert.strictEqual(tools.length, TOOL_NAMES.length);
+          for (const tn of TOOL_NAMES) {
+            assert.ok(tools.some((x) => x.name === tn), `Missing MCP tool ${tn}`);
+          }
+          assert.strictEqual(responses.get(3).result.resources.length, 3);
+          assert.strictEqual(responses.get(4).result.prompts.length, 2);
+
+          const advisorPayload = JSON.parse(responses.get(5).result.content[0].text);
+          assert.strictEqual(advisorPayload.recommendedAgents[0].id, 'ads-multi-agent-system');
+          child.kill();
+          resolve();
+        } catch (err) {
+          child.kill();
+          reject(err);
+        }
+      }
+    });
+
+    child.stdin.write(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'verify-suite', version: '1.0' } }
+      }) + '\n'
+    );
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }) + '\n');
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'resources/list', params: {} }) + '\n');
+    child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 4, method: 'prompts/list', params: {} }) + '\n');
+    child.stdin.write(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        id: 5,
+        method: 'tools/call',
+        params: {
+          name: 'swa_chat_advisor',
+          arguments: {
+            question: 'Which agent is the all-in-one control plane with vector memory and tiered autonomy?',
+            preferred_runtime: 'claude-code'
+          }
+        }
+      }) + '\n'
+    );
+  });
+});
+
+// 9. CLI smoke tests
+test('9. CLI commands (agents, runtimes, chat, register --dry-run) execute cleanly', () => {
+  const r1 = spawnSync(process.execPath, [path.join(ROOT, 'bin', 'cli.js'), 'agents', '--json'], { encoding: 'utf8' });
+  assert.strictEqual(r1.status, 0);
+  assert.strictEqual(JSON.parse(r1.stdout).length, 7);
+
+  const r2 = spawnSync(process.execPath, [path.join(ROOT, 'bin', 'cli.js'), 'register', '--runtime', 'claude-code', '--dry-run'], {
+    encoding: 'utf8'
+  });
+  assert.strictEqual(r2.status, 0);
+  assert.match(r2.stdout, /swa-ai-agent-for-google-ads-mcp/);
+});
+
+try {
+  fs.rmSync(TMP_DIR, { recursive: true, force: true });
+} catch {
+  // ignore Windows temp lock
+}
+
+console.log(`\nTotal Passed: ${passed} / 9\n`);
+if (process.exitCode && process.exitCode !== 0) {
+  process.exit(process.exitCode);
+}

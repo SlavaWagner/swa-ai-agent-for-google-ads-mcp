@@ -1,0 +1,45 @@
+{
+  "name": "swa-ai-agent-for-google-ads-mcp",
+  "version": "1.0.0",
+  "description": "Local SWA AI Agent for Google Ads MCP Hub & Multi-Runtime Installer — chat with all 7 SWA Google Ads Agent systems and single-prompt install runtime-adapted editions for Google Antigravity CLI, Claude Code CLI, OpenAI Codex CLI, and GitHub Copilot CLI.",
+  "type": "module",
+  "main": "src/mcp/server.js",
+  "bin": {
+    "swa-ads-agent": "bin/cli.js",
+    "swa-ads-agent-mcp": "bin/mcp-server.js"
+  },
+  "scripts": {
+    "start": "node bin/mcp-server.js",
+    "mcp": "node bin/mcp-server.js",
+    "cli": "node bin/cli.js",
+    "agents": "node bin/cli.js agents",
+    "runtimes": "node bin/cli.js runtimes",
+    "register": "node bin/cli.js register",
+    "test": "node test/verify.js"
+  },
+  "keywords": [
+    "google-ads",
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "google-antigravity",
+    "claude-code",
+    "codex-cli",
+    "github-copilot-cli",
+    "multi-runtime",
+    "performance-max",
+    "ppc-automation"
+  ],
+  "author": "Slava Wagner",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@inquirer/prompts": "^7.2.1",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "chalk": "^5.3.0",
+    "commander": "^12.1.0",
+    "zod": "^3.25.76"
+  }
+}
