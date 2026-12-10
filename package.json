@@ -6,11 +6,14 @@
   "main": "src/mcp/server.js",
   "bin": {
     "swa-ads-agent": "bin/cli.js",
-    "swa-ads-agent-mcp": "bin/mcp-server.js"
+    "swa-ads-agent-mcp": "bin/mcp-server.js",
+    "swa-ads-agent-http": "bin/http-server.js"
   },
   "scripts": {
     "start": "node bin/mcp-server.js",
+    "start:http": "node bin/http-server.js",
     "mcp": "node bin/mcp-server.js",
+    "http": "node bin/http-server.js",
     "cli": "node bin/cli.js",
     "agents": "node bin/cli.js agents",
     "runtimes": "node bin/cli.js runtimes",

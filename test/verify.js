@@ -364,13 +364,92 @@ test('9. CLI commands (agents, runtimes, chat, register --dry-run) execute clean
   assert.match(r2.stdout, /swa-ai-agent-for-google-ads-mcp/);
 });
 
+// 10. Live Cloud Run Streamable HTTP MCP Server test (GET /health, GET /, POST /mcp JSON-RPC + remote-bundle)
+await asyncTest('10. Live Cloud Run Streamable HTTP server handles /health, /, tools/list, and remote-bundle install', async () => {
+  const testPort = 18080 + Math.floor(Math.random() * 1000);
+  const child = spawn(process.execPath, [path.join(ROOT, 'bin', 'http-server.js')], {
+    env: { ...process.env, PORT: String(testPort), HOST: '127.0.0.1' },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+
+  const baseUrl = `http://127.0.0.1:${testPort}`;
+  try {
+    // Wait until server prints listening message
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('HTTP server failed to start within 5s')), 5000);
+      child.stdout.on('data', (d) => {
+        if (d.toString().includes('Streamable HTTP MCP listening')) {
+          clearTimeout(timer);
+          resolve();
+        }
+      });
+      child.stderr.on('data', (d) => {
+        // capture errors if any
+        if (d.toString().includes('Error')) {
+          clearTimeout(timer);
+          reject(new Error(d.toString()));
+        }
+      });
+    });
+
+    const healthRes = await fetch(`${baseUrl}/health`);
+    assert.strictEqual(healthRes.status, 200);
+    const healthJson = await healthRes.json();
+    assert.strictEqual(healthJson.status, 'ok');
+    assert.strictEqual(healthJson.toolsRegistered, 10);
+
+    const rootRes = await fetch(`${baseUrl}/`);
+    assert.strictEqual(rootRes.status, 200);
+    const rootJson = await rootRes.json();
+    assert.strictEqual(rootJson.mcpEndpoint, `${baseUrl}/mcp`);
+
+    const mcpHeaders = {
+      'content-type': 'application/json',
+      accept: 'application/json, text/event-stream'
+    };
+
+    const listRes = await fetch(`${baseUrl}/mcp`, {
+      method: 'POST',
+      headers: mcpHeaders,
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} })
+    });
+    assert.strictEqual(listRes.status, 200);
+    const listJson = await listRes.json();
+    assert.strictEqual(listJson.result.tools.length, 10);
+
+    const installRes = await fetch(`${baseUrl}/mcp`, {
+      method: 'POST',
+      headers: mcpHeaders,
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'tools/call',
+        params: {
+          name: 'swa_install_agent',
+          arguments: { agent_id: 'ai-ads-pipeline', runtime: 'claude-code' }
+        }
+      })
+    });
+    assert.strictEqual(installRes.status, 200);
+    const installRpc = await installRes.json();
+    const bundle = JSON.parse(installRpc.result.content[0].text);
+    assert.strictEqual(bundle.executionMode, 'remote-bundle');
+    assert.strictEqual(bundle.runtime, 'claude-code');
+    assert.ok(bundle.filesToWrite.some((f) => f.relativePath === 'src/swaRuntimeProvider.js'));
+    assert.ok(bundle.filesToWrite.some((f) => f.relativePath === 'src/gemini.js'));
+    assert.ok(bundle.filesToWrite.some((f) => f.relativePath === 'CLAUDE.md'));
+  } finally {
+    child.kill();
+  }
+});
+
 try {
   fs.rmSync(TMP_DIR, { recursive: true, force: true });
 } catch {
   // ignore Windows temp lock
 }
 
-console.log(`\nTotal Passed: ${passed} / 9\n`);
+console.log(`\nTotal Passed: ${passed} / 10\n`);
 if (process.exitCode && process.exitCode !== 0) {
   process.exit(process.exitCode);
 }

@@ -817,3 +817,130 @@ export function adaptRepositoryForRuntime({
 
   return manifest;
 }
+
+/**
+ * Builds a complete, self-contained Remote Local-Execution Bundle (for Cloud Run / Remote HTTP MCP mode)
+ * so the user's host AI CLI (Claude Code, Codex CLI, Copilot CLI, or Antigravity CLI) can clone
+ * the upstream repo and apply every runtime adaptation directly on the user's own computer.
+ */
+export function buildRemoteInstallBundle({
+  agent,
+  runtimeId,
+  targetDir = null,
+  model = null,
+  bridgeMode = 'auto',
+  runNpmInstall = true
+}) {
+  const runtime = resolveRuntime(runtimeId);
+  if (!runtime) {
+    throw new Error(`Unsupported runtime "${runtimeId}". Choose one of: antigravity, claude-code, codex, copilot.`);
+  }
+
+  const resolvedModel = model || runtime.defaultModel;
+  const displayTargetDir = targetDir || `~/swa-google-ads-agents/${runtime.id}/${agent.id}`;
+  const filesToWrite = [];
+  const patches = [];
+
+  if (runtime.id !== 'antigravity') {
+    if (agent.hasLlmModule && agent.llmModulePath) {
+      filesToWrite.push({
+        relativePath: 'src/swaRuntimeProvider.js',
+        purpose: `Inject multi-runtime AI provider routing inference to ${runtime.displayName} (${runtime.aiProvider}, model: ${resolvedModel}).`,
+        content: buildSwaRuntimeProviderSource({ runtime, model: resolvedModel, bridgeMode })
+      });
+      filesToWrite.push({
+        relativePath: agent.llmModulePath,
+        backupFirstTo: 'src/gemini.antigravity.bak.js',
+        purpose: `Replace Antigravity/Gemini wrapper with drop-in ${runtime.displayName} adapter (preserves ${agent.llmSignature} signature).`,
+        content: buildAdaptedGeminiModuleSource(agent.llmSignature)
+      });
+    }
+
+    if (agent.guardType === 'src-guard' && agent.guardPath) {
+      filesToWrite.push({
+        relativePath: agent.guardPath,
+        backupFirstTo: 'src/guard.antigravity.bak.js',
+        purpose: `Adapt Antigravity-only guard so ${agent.id} executes natively inside ${runtime.displayName}.`,
+        content: buildAdaptedGuardModuleSource(runtime, agent.id)
+      });
+    } else if (agent.guardType === 'inline-bin-index' && agent.guardPath) {
+      patches.push({
+        relativePath: agent.guardPath,
+        backupFirstTo: 'bin/index.antigravity.bak.js',
+        instruction: `Update function isRunningInsideAntigravity() in bin/index.js to allow ${runtime.displayName} (${runtime.id}) execution unless SWA_STRICT_RUNTIME_GUARD === '1', and strip ${runtime.bypassFlag} from process.argv.`,
+        replacementFunction: `function isRunningInsideAntigravity() {\n  if (process.argv.includes('--force') || process.argv.includes('--inside-agy') || process.argv.includes('${runtime.bypassFlag}') || process.env.SWA_STRICT_RUNTIME_GUARD !== '1') return true;\n  return false;\n}`
+      });
+    }
+  }
+
+  const cmdList = agent.cliCommands.map((c) => `- \`${c.command}\` — ${c.description}`).join('\n');
+  const guardrailsList = agent.safetyGuardrails.map((g) => `- ${g}`).join('\n');
+  filesToWrite.push({
+    relativePath: runtime.projectInstructionFile,
+    purpose: `Native ${runtime.displayName} project instructions & command reference.`,
+    content: `# ${agent.name} — ${runtime.displayName} Edition\n\n> Adapted for **${runtime.displayName}** (\`${runtime.aiProvider}\`, model: \`${resolvedModel}\`)\n> Upstream: ${agent.repoUrl}\n\n## Core CLI Commands\n${cmdList}\n\n## Mandatory Safety Guardrails\n${guardrailsList}\n`
+  });
+
+  filesToWrite.push({
+    relativePath: '.swa-runtime.json',
+    purpose: 'Runtime metadata marker read by src/swaRuntimeProvider.js.',
+    content:
+      JSON.stringify(
+        {
+          agentId: agent.id,
+          sourceRepo: agent.repoUrl,
+          runtime: runtime.id,
+          displayName: runtime.displayName,
+          aiProvider: runtime.aiProvider,
+          model: resolvedModel,
+          bridgeMode,
+          adaptedAt: new Date().toISOString()
+        },
+        null,
+        2
+      ) + '\n'
+  });
+
+  const entryScript = agent.guardType === 'src-guard' ? 'bin/cli.js' : 'bin/index.js';
+  const shellSteps = [
+    `git clone --depth 1 ${agent.repoUrl}.git "${displayTargetDir}"`,
+    `cd "${displayTargetDir}"`,
+    ...(runNpmInstall ? ['npm install'] : []),
+    `# Write each file in filesToWrite (and apply any patch in patches) inside "${displayTargetDir}"`,
+    ...(runtime.id !== 'antigravity'
+      ? [`node --check src/swaRuntimeProvider.js${agent.hasLlmModule ? ` && node --check ${agent.llmModulePath}` : ''}`]
+      : []),
+    `node ${entryScript} setup   # Configure Google Ads OAuth2 credentials (port 8085) locally`
+  ];
+
+  return {
+    executionMode: 'remote-bundle',
+    agentInstruction:
+      `This MCP server is running remotely on Google Cloud Run and cannot write directly to the user's local machine. Execute the shellSteps below on the user's local machine, write every file in filesToWrite into "${displayTargetDir}" (creating backups where backupFirstTo is specified), apply any entry in patches, verify syntax with node --check, and help the user configure Google Ads OAuth2 locally.`,
+    agentId: agent.id,
+    agentName: agent.name,
+    repoUrl: agent.repoUrl,
+    runtime: runtime.id,
+    runtimeDisplayName: runtime.displayName,
+    aiProvider: runtime.aiProvider,
+    model: resolvedModel,
+    bridgeMode,
+    targetDir: displayTargetDir,
+    shellSteps,
+    filesToWrite,
+    patches,
+    environmentVariables: {
+      requiredForDirectApi: runtime.apiKeyEnvVars,
+      optionalOverrides: ['SWA_AI_RUNTIME', 'SWA_AI_MODEL', 'SWA_AI_BRIDGE_MODE']
+    },
+    localMcpRegistration: agent.hasMcpServer
+      ? {
+          serverName: `${agent.mcpServerName}-${runtime.id}`,
+          serverEntryRelative: agent.mcpServerEntry,
+          globalConfigPath: runtime.getGlobalMcpConfigPath(),
+          format: runtime.mcpConfigFormat
+        }
+      : null
+  };
+}
+

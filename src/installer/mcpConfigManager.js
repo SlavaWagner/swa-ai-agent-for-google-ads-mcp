@@ -81,6 +81,113 @@ export function buildMcpRegistrationSpec({
 }
 
 /**
+ * Builds remote Streamable HTTP MCP registration instructions (e.g. Google Cloud Run URL)
+ * for all 4 supported AI CLI runtimes: antigravity, claude-code, codex, copilot.
+ */
+export function buildRemoteMcpRegistrationSpec({
+  runtimeId,
+  serverName = 'swa-ai-agent-for-google-ads-mcp',
+  remoteUrl
+}) {
+  const rt = resolveRuntime(runtimeId);
+  if (!rt) {
+    throw new Error(`Unsupported runtime "${runtimeId}". Choose one of: antigravity, claude-code, codex, copilot.`);
+  }
+
+  const mcpEndpoint = remoteUrl.endsWith('/mcp') ? remoteUrl : `${remoteUrl.replace(/\/+$/, '')}/mcp`;
+  const globalConfigPath = rt.getGlobalMcpConfigPath();
+
+  if (rt.id === 'codex') {
+    const snippet = [
+      `[mcp_servers."${escapeTomlString(serverName)}"]`,
+      `url = "${escapeTomlString(mcpEndpoint)}"`
+    ].join('\n');
+    return {
+      runtime: rt.id,
+      displayName: rt.displayName,
+      transport: 'streamable-http',
+      format: 'toml',
+      globalConfigPath,
+      mcpEndpoint,
+      cliQuickAddCommand: `codex mcp add ${serverName} --url "${mcpEndpoint}"`,
+      snippet
+    };
+  }
+
+  if (rt.id === 'claude-code') {
+    const snippet = JSON.stringify(
+      {
+        mcpServers: {
+          [serverName]: {
+            type: 'http',
+            url: mcpEndpoint
+          }
+        }
+      },
+      null,
+      2
+    );
+    return {
+      runtime: rt.id,
+      displayName: rt.displayName,
+      transport: 'streamable-http',
+      format: 'json',
+      globalConfigPath,
+      mcpEndpoint,
+      cliQuickAddCommand: `claude mcp add --transport http ${serverName} "${mcpEndpoint}"`,
+      snippet
+    };
+  }
+
+  if (rt.id === 'copilot') {
+    const snippet = JSON.stringify(
+      {
+        mcpServers: {
+          [serverName]: {
+            type: 'http',
+            url: mcpEndpoint,
+            tools: ['*']
+          }
+        }
+      },
+      null,
+      2
+    );
+    return {
+      runtime: rt.id,
+      displayName: rt.displayName,
+      transport: 'streamable-http',
+      format: 'json',
+      globalConfigPath,
+      mcpEndpoint,
+      snippet
+    };
+  }
+
+  // Google Antigravity CLI
+  const snippet = JSON.stringify(
+    {
+      mcpServers: {
+        [serverName]: {
+          serverUrl: mcpEndpoint
+        }
+      }
+    },
+    null,
+    2
+  );
+  return {
+    runtime: rt.id,
+    displayName: rt.displayName,
+    transport: 'streamable-http',
+    format: 'json',
+    globalConfigPath,
+    mcpEndpoint,
+    snippet
+  };
+}
+
+/**
  * Safely merges a server registration into the runtime's MCP config file (JSON or TOML),
  * or returns a dry-run preview without modifying disk.
  */

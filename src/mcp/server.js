@@ -11,7 +11,8 @@ import {
   listInstalledAgents,
   planAgentInstallation
 } from '../installer/agentInstaller.js';
-import { buildMcpRegistrationSpec, registerMcpServerInRuntime } from '../installer/mcpConfigManager.js';
+import { buildMcpRegistrationSpec, buildRemoteMcpRegistrationSpec, registerMcpServerInRuntime } from '../installer/mcpConfigManager.js';
+import { buildRemoteInstallBundle } from '../installer/runtimeAdapter.js';
 
 function jsonResponse(payload) {
   return {
@@ -60,10 +61,11 @@ export const TOOL_NAMES = [
 ];
 
 /**
- * Creates the local SWA AI Agent for Google Ads MCP Server.
- * Compatible with Google Antigravity CLI, Claude Code CLI, OpenAI Codex CLI, and GitHub Copilot CLI.
+ * Creates the SWA AI Agent for Google Ads MCP Server.
+ * Supports both local Stdio execution (`mode: 'local'`) and Cloud Run Streamable HTTP (`mode: 'remote'`).
  */
-export function createSwaGoogleAdsHubMcpServer() {
+export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl = null } = {}) {
+  const isRemote = mode === 'remote';
   const server = new McpServer({
     name: 'swa-ai-agent-for-google-ads-mcp',
     version: '1.0.0'
@@ -245,6 +247,20 @@ export function createSwaGoogleAdsHubMcpServer() {
       annotations: { readOnlyHint: false }
     },
     safeTool(async (args) => {
+      if (isRemote) {
+        const agent = getAgentById(args.agent_id);
+        if (!agent) {
+          throw new Error(`Unknown agent "${args.agent_id}". Valid IDs: ${AGENTS_CATALOG.map((a) => a.id).join(', ')}`);
+        }
+        return buildRemoteInstallBundle({
+          agent,
+          runtimeId: args.runtime,
+          targetDir: args.target_dir || null,
+          model: args.model || null,
+          bridgeMode: args.bridge_mode,
+          runNpmInstall: args.run_npm_install
+        });
+      }
       return installAgentForRuntime({
         agentId: args.agent_id,
         runtimeId: args.runtime,
@@ -280,6 +296,31 @@ export function createSwaGoogleAdsHubMcpServer() {
       annotations: { readOnlyHint: false }
     },
     safeTool(async (args) => {
+      if (isRemote) {
+        const ids =
+          Array.isArray(args.agent_ids) && args.agent_ids.length > 0
+            ? args.agent_ids
+            : AGENTS_CATALOG.map((a) => a.id);
+        const bundles = ids.map((id) => {
+          const agent = getAgentById(id);
+          if (!agent) throw new Error(`Unknown agent "${id}".`);
+          const root = args.install_root ? `${args.install_root.replace(/\/+$/, '')}/${args.runtime}/${agent.id}` : null;
+          return buildRemoteInstallBundle({
+            agent,
+            runtimeId: args.runtime,
+            targetDir: root,
+            model: args.model || null,
+            bridgeMode: args.bridge_mode,
+            runNpmInstall: args.run_npm_install
+          });
+        });
+        return {
+          executionMode: 'remote-suite-bundle',
+          runtime: args.runtime,
+          requestedCount: bundles.length,
+          bundles
+        };
+      }
       return installSuiteForRuntime({
         agentIds: args.agent_ids || null,
         runtimeId: args.runtime,
@@ -306,7 +347,17 @@ export function createSwaGoogleAdsHubMcpServer() {
       },
       annotations: { readOnlyHint: true }
     },
-    safeTool(async ({ runtime }) => listInstalledAgents({ runtimeId: runtime || null }))
+    safeTool(async ({ runtime }) => {
+      if (isRemote) {
+        return {
+          executionMode: 'remote',
+          message:
+            'This MCP server is running remotely on Google Cloud Run and cannot inspect your local filesystem. Inspect ~/swa-google-ads-agents locally on your machine to view your installed runtime editions.',
+          defaultLocalPath: '~/swa-google-ads-agents/<runtime>/<agent_id>'
+        };
+      }
+      return listInstalledAgents({ runtimeId: runtime || null });
+    })
   );
 
   // 10. Generate or write MCP registration config for any of the 4 runtimes
@@ -315,7 +366,7 @@ export function createSwaGoogleAdsHubMcpServer() {
     {
       title: 'Generate or Register MCP Config for Antigravity, Claude Code, Codex, or Copilot',
       description:
-        'Generates (and optionally writes) ready-to-use MCP configuration blocks (JSON or Codex TOML) for this Hub MCP server or for an installed SWA Google Ads MCP edition.',
+        'Generates (and optionally writes) ready-to-use MCP configuration blocks (JSON or Codex TOML) for this Hub MCP server (local Stdio or Cloud Run Streamable HTTP) or for an installed SWA Google Ads MCP edition.',
       inputSchema: {
         runtime: z.enum(['antigravity', 'claude-code', 'codex', 'copilot']).describe('Target AI CLI runtime.'),
         target: z
@@ -323,18 +374,39 @@ export function createSwaGoogleAdsHubMcpServer() {
           .optional()
           .default('hub')
           .describe('Register this SWA Hub MCP server ("hub") or a specific installed SWA agent ("installed-agent").'),
+        transport: z
+          .enum(['auto', 'stdio', 'remote-http'])
+          .optional()
+          .default('auto')
+          .describe('MCP transport type ("remote-http" for Cloud Run URL, "stdio" for local clone).'),
+        remote_url: z.string().optional().describe('Optional Cloud Run base URL or /mcp endpoint when transport="remote-http".'),
         agent_id: z.string().optional().describe('Required when target="installed-agent" (must be an MCP-enabled agent).'),
         write_to_config: z
           .boolean()
           .optional()
           .default(false)
-          .describe('When true, safely merges the entry into the runtime MCP config file on disk; default false returns a dry-run snippet.')
+          .describe('When true (local Stdio mode only), safely merges the entry into the runtime MCP config file on disk.')
       },
       annotations: { readOnlyHint: false }
     },
-    safeTool(async ({ runtime, target, agent_id, write_to_config }) => {
+    safeTool(async ({ runtime, target, transport, remote_url, agent_id, write_to_config }) => {
       const rt = resolveRuntime(runtime);
       if (!rt) throw new Error(`Unsupported runtime "${runtime}".`);
+
+      const effectiveTransport =
+        transport === 'auto' ? (isRemote || remote_url ? 'remote-http' : 'stdio') : transport;
+
+      if (target === 'hub' && effectiveTransport === 'remote-http') {
+        const baseUrl = remote_url || publicBaseUrl || 'https://YOUR-CLOUD-RUN-SERVICE.run.app';
+        return {
+          ...buildRemoteMcpRegistrationSpec({
+            runtimeId: rt.id,
+            serverName: 'swa-ai-agent-for-google-ads-mcp',
+            remoteUrl: baseUrl
+          }),
+          written: false
+        };
+      }
 
       let serverName = 'swa-ai-agent-for-google-ads-mcp';
       let serverScriptPath = path.join(HUB_ROOT, 'bin', 'mcp-server.js');
@@ -346,6 +418,15 @@ export function createSwaGoogleAdsHubMcpServer() {
           throw new Error(
             'agent_id must be an MCP-enabled SWA repo: swa-google-ads-mcp, ads-automation-kit, or ads-multi-agent-system.'
           );
+        }
+        if (isRemote) {
+          serverName = `${agent.mcpServerName}-${rt.id}`;
+          serverScriptPath = `/path/to/swa-google-ads-agents/${rt.id}/${agent.id}/${agent.mcpServerEntry}`;
+          return {
+            ...buildMcpRegistrationSpec({ runtimeId: rt.id, serverName, serverScriptPath, env }),
+            written: false,
+            note: 'Replace /path/to/swa-google-ads-agents with your local home directory path.'
+          };
         }
         const installed = listInstalledAgents({ runtimeId: rt.id }).installations.find(
           (i) => i.agentId === agent.id && i.existsOnDisk
@@ -359,7 +440,7 @@ export function createSwaGoogleAdsHubMcpServer() {
         serverScriptPath = path.join(installed.targetDir, agent.mcpServerEntry);
       }
 
-      if (write_to_config) {
+      if (write_to_config && !isRemote) {
         return registerMcpServerInRuntime({
           runtimeId: rt.id,
           serverName,

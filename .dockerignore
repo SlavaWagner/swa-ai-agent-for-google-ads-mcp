@@ -1,0 +1,8 @@
+node_modules
+storage
+.git
+.gitignore
+test
+*.log
+.env
+config.json

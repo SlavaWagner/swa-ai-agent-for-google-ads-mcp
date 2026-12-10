@@ -80,9 +80,54 @@ For every cloned copy targeting `claude-code`, `codex`, or `copilot`:
 
 ---
 
-## Quick Start: Install & Register This Local MCP Hub
+## Quick Start: Connect via Remote Cloud Run MCP OR Local Stdio
 
-### 1. Clone & Install
+### Option A — Instant Remote MCP on Google Cloud Run (Zero Local Hub Setup)
+
+Connect your AI CLI directly to the live Streamable HTTP MCP endpoint:
+* **MCP Endpoint:** `https://swa-ai-agent-for-google-ads-mcp-525880151968.europe-west3.run.app/mcp`
+* **Health Check:** `https://swa-ai-agent-for-google-ads-mcp-525880151968.europe-west3.run.app/health`
+
+In remote mode, conversational Q&A runs directly on Cloud Run while `swa_install_agent` returns a complete local execution bundle (`remote-bundle`) so your local AI CLI clones the target repo and adapts AI processing directly on your computer (keeping your Google Ads OAuth2 credentials 100% local).
+
+**Claude Code CLI:**
+```bash
+claude mcp add --transport http swa-ai-agent-for-google-ads-mcp "https://swa-ai-agent-for-google-ads-mcp-525880151968.europe-west3.run.app/mcp"
+```
+
+**OpenAI Codex CLI (`~/.codex/config.toml`):**
+```toml
+[mcp_servers."swa-ai-agent-for-google-ads-mcp"]
+url = "https://swa-ai-agent-for-google-ads-mcp-525880151968.europe-west3.run.app/mcp"
+```
+
+**GitHub Copilot CLI (`~/.copilot/mcp-config.json`):**
+```json
+{
+  "mcpServers": {
+    "swa-ai-agent-for-google-ads-mcp": {
+      "type": "http",
+      "url": "https://swa-ai-agent-for-google-ads-mcp-525880151968.europe-west3.run.app/mcp",
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+**Google Antigravity CLI (`~/.gemini/config/mcp_config.json`):**
+```json
+{
+  "mcpServers": {
+    "swa-ai-agent-for-google-ads-mcp": {
+      "serverUrl": "https://swa-ai-agent-for-google-ads-mcp-525880151968.europe-west3.run.app/mcp"
+    }
+  }
+}
+```
+
+### Option B — Local Stdio MCP Hub (Direct Local Disk Installation)
+
+#### 1. Clone & Install
 ```bash
 git clone https://github.com/SlavaWagner/swa-ai-agent-for-google-ads-mcp.git
 cd swa-ai-agent-for-google-ads-mcp
@@ -90,7 +135,7 @@ npm install
 npm link   # Optional: exposes `swa-ads-agent` and `swa-ads-agent-mcp` globally
 ```
 
-### 2. Register into Your Preferred AI CLI (One Command)
+#### 2. Register into Your Preferred AI CLI (One Command)
 Choose whichever AI CLI you use — you can register into one or all four:
 
 ```bash
@@ -107,6 +152,16 @@ node bin/cli.js register --runtime codex
 node bin/cli.js register --runtime copilot
 ```
 *(Add `--dry-run` to preview the exact JSON or TOML snippet before writing.)*
+
+### Option C — Self-Host Your Own Instance on Google Cloud Run
+```bash
+gcloud run deploy swa-ai-agent-for-google-ads-mcp \
+  --source . \
+  --region europe-west3 \
+  --allow-unauthenticated \
+  --memory=256Mi --cpu=1 --min-instances=0 --max-instances=5 --port=8080
+```
+*(Optional: pass `--set-env-vars MCP_API_KEY=<secret>` to require Bearer token authentication on `/mcp`.)*
 
 ### 3. Single-Prompt Usage Inside Your AI CLI
 Once registered and reloaded in your AI CLI, you can chat or install in a single prompt:
