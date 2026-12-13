@@ -84,21 +84,22 @@ For every cloned copy targeting `claude-code`, `codex`, or `copilot`:
 
 ### Option A — Instant Remote MCP on Google Cloud Run (Zero Local Hub Setup)
 
-Connect your AI CLI directly to the live Streamable HTTP MCP endpoint:
-* **MCP Endpoint:** `https://swa-ai-agent-for-google-ads-mcp-525880151968.europe-west3.run.app/mcp`
-* **Health Check:** `https://swa-ai-agent-for-google-ads-mcp-525880151968.europe-west3.run.app/health`
+Connect your AI CLI directly to the live Streamable HTTP MCP endpoint hosted on Google Cloud Run:
+* **Base URL:** `https://mcp.slavawagner.de/`
+* **MCP Endpoint:** `https://mcp.slavawagner.de/mcp`
+* **Health Check:** `https://mcp.slavawagner.de/health`
 
 In remote mode, conversational Q&A runs directly on Cloud Run while `swa_install_agent` returns a complete local execution bundle (`remote-bundle`) so your local AI CLI clones the target repo and adapts AI processing directly on your computer (keeping your Google Ads OAuth2 credentials 100% local).
 
 **Claude Code CLI:**
 ```bash
-claude mcp add --transport http swa-ai-agent-for-google-ads-mcp "https://swa-ai-agent-for-google-ads-mcp-525880151968.europe-west3.run.app/mcp"
+claude mcp add --transport http swa-ai-agent-for-google-ads-mcp "https://mcp.slavawagner.de/mcp"
 ```
 
 **OpenAI Codex CLI (`~/.codex/config.toml`):**
 ```toml
 [mcp_servers."swa-ai-agent-for-google-ads-mcp"]
-url = "https://swa-ai-agent-for-google-ads-mcp-525880151968.europe-west3.run.app/mcp"
+url = "https://mcp.slavawagner.de/mcp"
 ```
 
 **GitHub Copilot CLI (`~/.copilot/mcp-config.json`):**
@@ -107,7 +108,7 @@ url = "https://swa-ai-agent-for-google-ads-mcp-525880151968.europe-west3.run.app
   "mcpServers": {
     "swa-ai-agent-for-google-ads-mcp": {
       "type": "http",
-      "url": "https://swa-ai-agent-for-google-ads-mcp-525880151968.europe-west3.run.app/mcp",
+      "url": "https://mcp.slavawagner.de/mcp",
       "tools": ["*"]
     }
   }
@@ -119,7 +120,7 @@ url = "https://swa-ai-agent-for-google-ads-mcp-525880151968.europe-west3.run.app
 {
   "mcpServers": {
     "swa-ai-agent-for-google-ads-mcp": {
-      "serverUrl": "https://swa-ai-agent-for-google-ads-mcp-525880151968.europe-west3.run.app/mcp"
+      "serverUrl": "https://mcp.slavawagner.de/mcp"
     }
   }
 }

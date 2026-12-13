@@ -138,6 +138,38 @@ export function detectLocalRuntimes(env = process.env) {
   });
 }
 
+const REMOTE_CONFIG_PATHS = {
+  antigravity: '~/.gemini/config/mcp_config.json',
+  'claude-code': '~/.claude.json',
+  codex: '~/.codex/config.toml',
+  copilot: '~/.copilot/mcp-config.json'
+};
+
+/**
+ * Pure static runtime catalog for remote (Cloud Run) execution.
+ * Performs zero subprocess calls (no spawnSync) and does not inspect server env or filesystem.
+ */
+export function listStaticRuntimes() {
+  return Object.values(TARGET_RUNTIMES).map((rt) => ({
+    id: rt.id,
+    displayName: rt.displayName,
+    cliCommand: rt.cliCommand,
+    aiProvider: rt.aiProvider,
+    defaultModel: rt.defaultModel,
+    adaptationMode: rt.adaptationMode,
+    globalMcpConfigPath: REMOTE_CONFIG_PATHS[rt.id] || `~/.${rt.id}/mcp-config.json`,
+    projectInstructionFile: rt.projectInstructionFile.replace(/\\/g, '/'),
+    detected: {
+      cliInstalled: null,
+      hasApiKeyInEnv: null,
+      activeSessionEnv: null,
+      remoteMode: true,
+      note: 'Remote Cloud Run mode: local CLI and environment detection is disabled.'
+    },
+    summary: rt.summary
+  }));
+}
+
 export function getDefaultInstallRoot() {
   return process.env.SWA_AGENTS_DIR
     ? path.resolve(process.env.SWA_AGENTS_DIR)

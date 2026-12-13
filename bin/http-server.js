@@ -9,6 +9,78 @@ import { buildRemoteMcpRegistrationSpec } from '../src/installer/mcpConfigManage
 const PORT = Number(process.env.PORT || 8080);
 const HOST = process.env.HOST || '0.0.0.0';
 const OPTIONAL_API_KEY = (process.env.MCP_API_KEY || '').trim();
+const MAX_BODY_BYTES = 64 * 1024; // 64 KB
+const RATE_LIMIT_MAX = Math.max(1, Number(process.env.RATE_LIMIT_MAX || 60));
+const RATE_LIMIT_WINDOW_MS = Math.max(1000, Number(process.env.RATE_LIMIT_WINDOW_MS || 60_000));
+const RATE_LIMIT_MAX_ENTRIES = 10_000;
+const TRUST_PROXY_HOPS = Math.max(1, Number(process.env.TRUST_PROXY_HOPS || 1));
+
+const rateLimitStore = new Map();
+
+function pruneRateLimitStore(now) {
+  for (const [ip, entry] of rateLimitStore) {
+    if (entry.resetAt <= now) {
+      rateLimitStore.delete(ip);
+    }
+  }
+  while (rateLimitStore.size > RATE_LIMIT_MAX_ENTRIES) {
+    const oldestKey = rateLimitStore.keys().next().value;
+    rateLimitStore.delete(oldestKey);
+  }
+}
+
+const rateLimitPruneTimer = setInterval(() => {
+  pruneRateLimitStore(Date.now());
+}, RATE_LIMIT_WINDOW_MS);
+rateLimitPruneTimer.unref();
+
+function getClientIp(req) {
+  const xff = req.headers['x-forwarded-for'];
+  if (xff) {
+    const parts = String(xff)
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (parts.length > 0) {
+      // Cloud Run appends the verified client IP on the right; using the rightmost trusted hop prevents XFF spoofing.
+      const idx = Math.max(0, parts.length - TRUST_PROXY_HOPS);
+      return parts[idx];
+    }
+  }
+  return req.socket?.remoteAddress || 'unknown';
+}
+
+function checkRateLimit(req, res) {
+  const now = Date.now();
+  const ip = getClientIp(req);
+  let entry = rateLimitStore.get(ip);
+
+  if (!entry || entry.resetAt <= now) {
+    if (rateLimitStore.size >= RATE_LIMIT_MAX_ENTRIES) {
+      pruneRateLimitStore(now);
+    }
+    entry = { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS };
+    rateLimitStore.set(ip, entry);
+  } else {
+    entry.count += 1;
+  }
+
+  const remaining = Math.max(0, RATE_LIMIT_MAX - entry.count);
+  const retryAfterSec = Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+  res.setHeader('X-RateLimit-Limit', String(RATE_LIMIT_MAX));
+  res.setHeader('X-RateLimit-Remaining', String(remaining));
+  res.setHeader('X-RateLimit-Reset', String(Math.ceil(entry.resetAt / 1000)));
+
+  if (entry.count > RATE_LIMIT_MAX) {
+    res.writeHead(429, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Retry-After': String(retryAfterSec)
+    });
+    res.end('{"error":"Too Many Requests"}');
+    return false;
+  }
+  return true;
+}
 
 function resolvePublicBaseUrl(req) {
   if (process.env.PUBLIC_BASE_URL) {
@@ -19,6 +91,16 @@ function resolvePublicBaseUrl(req) {
   return `${proto}://${host}`;
 }
 
+function setSecurityHeaders(res) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+  res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.setHeader('Cache-Control', 'no-store');
+}
+
 function setCorsHeaders(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
@@ -26,21 +108,44 @@ function setCorsHeaders(res) {
   res.setHeader('Access-Control-Expose-Headers', 'Mcp-Session-Id');
 }
 
+function isStrictJsonContentType(req) {
+  const raw = String(req.headers['content-type'] || '');
+  const mediaType = raw.split(';')[0].trim().toLowerCase();
+  return mediaType === 'application/json';
+}
+
 function readJsonBody(req) {
   return new Promise((resolve, reject) => {
+    const declaredLength = Number(req.headers['content-length']);
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+      const err = new Error(`Request payload too large (max ${MAX_BODY_BYTES} bytes)`);
+      err.statusCode = 413;
+      req.resume();
+      reject(err);
+      return;
+    }
+
     const chunks = [];
     let total = 0;
-    const MAX_BYTES = 2 * 1024 * 1024;
+    let settled = false;
+
     req.on('data', (chunk) => {
+      if (settled) return;
       total += chunk.length;
-      if (total > MAX_BYTES) {
-        reject(new Error('Request payload too large'));
-        req.destroy();
+      if (total > MAX_BODY_BYTES) {
+        settled = true;
+        chunks.length = 0;
+        const err = new Error(`Request payload too large (max ${MAX_BODY_BYTES} bytes)`);
+        err.statusCode = 413;
+        req.resume();
+        reject(err);
         return;
       }
       chunks.push(chunk);
     });
     req.on('end', () => {
+      if (settled) return;
+      settled = true;
       const raw = Buffer.concat(chunks).toString('utf8').trim();
       if (!raw) {
         resolve(undefined);
@@ -49,19 +154,26 @@ function readJsonBody(req) {
       try {
         resolve(JSON.parse(raw));
       } catch (err) {
-        reject(new Error(`Invalid JSON body: ${err.message}`));
+        const parseErr = new Error(`Invalid JSON body: ${err.message}`);
+        parseErr.statusCode = 400;
+        reject(parseErr);
       }
     });
-    req.on('error', reject);
+    req.on('error', (err) => {
+      if (settled) return;
+      settled = true;
+      reject(err);
+    });
   });
 }
 
-function sendJson(res, statusCode, payload) {
-  res.writeHead(statusCode, { 'Content-Type': 'application/json; charset=utf-8' });
+function sendJson(res, statusCode, payload, extraHeaders = {}) {
+  res.writeHead(statusCode, { 'Content-Type': 'application/json; charset=utf-8', ...extraHeaders });
   res.end(JSON.stringify(payload, null, 2));
 }
 
 const server = http.createServer(async (req, res) => {
+  setSecurityHeaders(res);
   setCorsHeaders(res);
 
   if (req.method === 'OPTIONS') {
@@ -83,6 +195,10 @@ const server = http.createServer(async (req, res) => {
       agentsSupported: AGENTS_CATALOG.length,
       toolsRegistered: TOOL_NAMES.length
     });
+    return;
+  }
+
+  if (!checkRateLimit(req, res)) {
     return;
   }
 
@@ -129,15 +245,33 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (!isStrictJsonContentType(req)) {
+      sendJson(res, 415, {
+        jsonrpc: '2.0',
+        error: {
+          code: -32700,
+          message: 'Unsupported Media Type: Content-Type must be application/json.'
+        },
+        id: null
+      });
+      return;
+    }
+
     let parsedBody;
     try {
       parsedBody = await readJsonBody(req);
     } catch (err) {
-      sendJson(res, 400, {
-        jsonrpc: '2.0',
-        error: { code: -32700, message: err.message },
-        id: null
-      });
+      const status = err?.statusCode === 413 ? 413 : 400;
+      sendJson(
+        res,
+        status,
+        {
+          jsonrpc: '2.0',
+          error: { code: -32700, message: err.message },
+          id: null
+        },
+        status === 413 ? { Connection: 'close' } : {}
+      );
       return;
     }
 

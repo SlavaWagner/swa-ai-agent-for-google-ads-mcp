@@ -2,7 +2,7 @@ import path from 'path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { AGENTS_CATALOG, ELEVEN_GOOGLE_ADS_STRATEGIES, getAgentById } from '../catalog/agentsCatalog.js';
-import { TARGET_RUNTIMES, detectLocalRuntimes, resolveRuntime } from '../catalog/runtimes.js';
+import { TARGET_RUNTIMES, detectLocalRuntimes, listStaticRuntimes, resolveRuntime } from '../catalog/runtimes.js';
 import { answerAdvisorQuestion, compareAgents } from '../chat/advisorEngine.js';
 import {
   HUB_ROOT,
@@ -189,7 +189,8 @@ export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl =
       annotations: { readOnlyHint: true }
     },
     safeTool(async () => ({
-      runtimes: detectLocalRuntimes(process.env)
+      executionMode: isRemote ? 'remote' : 'local',
+      runtimes: isRemote ? listStaticRuntimes() : detectLocalRuntimes(process.env)
     }))
   );
 
@@ -397,7 +398,7 @@ export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl =
         transport === 'auto' ? (isRemote || remote_url ? 'remote-http' : 'stdio') : transport;
 
       if (target === 'hub' && effectiveTransport === 'remote-http') {
-        const baseUrl = remote_url || publicBaseUrl || 'https://YOUR-CLOUD-RUN-SERVICE.run.app';
+        const baseUrl = remote_url || publicBaseUrl || 'https://mcp.slavawagner.de';
         return {
           ...buildRemoteMcpRegistrationSpec({
             runtimeId: rt.id,
@@ -490,7 +491,14 @@ export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl =
         {
           uri: uri.href,
           mimeType: 'application/json',
-          text: JSON.stringify({ runtimes: detectLocalRuntimes(process.env) }, null, 2)
+          text: JSON.stringify(
+            {
+              executionMode: isRemote ? 'remote' : 'local',
+              runtimes: isRemote ? listStaticRuntimes() : detectLocalRuntimes(process.env)
+            },
+            null,
+            2
+          )
         }
       ]
     })
@@ -509,7 +517,18 @@ export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl =
         {
           uri: uri.href,
           mimeType: 'application/json',
-          text: JSON.stringify(listInstalledAgents(), null, 2)
+          text: JSON.stringify(
+            isRemote
+              ? {
+                  executionMode: 'remote',
+                  message:
+                    'This MCP server is running remotely on Google Cloud Run and cannot inspect your local filesystem. Inspect ~/swa-google-ads-agents locally on your machine to view your installed runtime editions.',
+                  defaultLocalPath: '~/swa-google-ads-agents/<runtime>/<agent_id>'
+                }
+              : listInstalledAgents(),
+            null,
+            2
+          )
         }
       ]
     })

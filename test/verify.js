@@ -438,6 +438,103 @@ await asyncTest('10. Live Cloud Run Streamable HTTP server handles /health, /, t
     assert.ok(bundle.filesToWrite.some((f) => f.relativePath === 'src/swaRuntimeProvider.js'));
     assert.ok(bundle.filesToWrite.some((f) => f.relativePath === 'src/gemini.js'));
     assert.ok(bundle.filesToWrite.some((f) => f.relativePath === 'CLAUDE.md'));
+
+    // Verify remote swa_list_runtimes returns pure static catalog (no local CLI detection / homedir leak)
+    const runtimesRes = await fetch(`${baseUrl}/mcp`, {
+      method: 'POST',
+      headers: mcpHeaders,
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 3,
+        method: 'tools/call',
+        params: { name: 'swa_list_runtimes', arguments: {} }
+      })
+    });
+    assert.strictEqual(runtimesRes.status, 200);
+    const runtimesRpc = await runtimesRes.json();
+    const runtimesPayload = JSON.parse(runtimesRpc.result.content[0].text);
+    assert.strictEqual(runtimesPayload.executionMode, 'remote');
+    assert.strictEqual(runtimesPayload.runtimes.length, 4);
+    for (const rt of runtimesPayload.runtimes) {
+      assert.strictEqual(rt.detected.cliInstalled, null);
+      assert.strictEqual(rt.detected.remoteMode, true);
+      assert.ok(rt.globalMcpConfigPath.startsWith('~/'), `Expected portable ~ path, got ${rt.globalMcpConfigPath}`);
+    }
+  } finally {
+    child.kill();
+  }
+});
+
+// 11. HTTP Security Hardening: Security headers, strict Content-Type, 64 KB limit, and XFF IP rate limiting
+await asyncTest('11. HTTP server enforces security headers, strict Content-Type, 64 KB limit, and XFF rate limiting', async () => {
+  const testPort = 19080 + Math.floor(Math.random() * 1000);
+  const child = spawn(process.execPath, [path.join(ROOT, 'bin', 'http-server.js')], {
+    env: { ...process.env, PORT: String(testPort), HOST: '127.0.0.1', RATE_LIMIT_MAX: '3', RATE_LIMIT_WINDOW_MS: '60000' },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+
+  const baseUrl = `http://127.0.0.1:${testPort}`;
+  try {
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('HTTP server failed to start within 5s')), 5000);
+      child.stdout.on('data', (d) => {
+        if (d.toString().includes('Streamable HTTP MCP listening')) {
+          clearTimeout(timer);
+          resolve();
+        }
+      });
+    });
+
+    // Security headers on /health
+    const hRes = await fetch(`${baseUrl}/health`);
+    assert.strictEqual(hRes.status, 200);
+    assert.strictEqual(hRes.headers.get('x-content-type-options'), 'nosniff');
+    assert.strictEqual(hRes.headers.get('x-frame-options'), 'DENY');
+    assert.strictEqual(hRes.headers.get('referrer-policy'), 'no-referrer');
+    assert.match(hRes.headers.get('content-security-policy') || '', /default-src 'none'/);
+
+    // Strict Content-Type rejection (415)
+    const badCtRes = await fetch(`${baseUrl}/mcp`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'text/plain',
+        'x-forwarded-for': '203.0.113.1'
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} })
+    });
+    assert.strictEqual(badCtRes.status, 415);
+
+    // 64 KB body limit rejection (413)
+    const oversizedRes = await fetch(`${baseUrl}/mcp`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'x-forwarded-for': '203.0.113.2'
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: { pad: 'x'.repeat(70 * 1024) } })
+    });
+    assert.strictEqual(oversizedRes.status, 413);
+
+    // Rate limiting with XFF anti-spoofing (same rightmost IP across 4 requests -> 4th is 429)
+    for (let i = 1; i <= 3; i++) {
+      const r = await fetch(`${baseUrl}/`, {
+        headers: { 'x-forwarded-for': `10.0.0.${i}, 203.0.113.9` }
+      });
+      assert.strictEqual(r.status, 200, `Request ${i} should pass`);
+    }
+    const blocked = await fetch(`${baseUrl}/`, {
+      headers: { 'x-forwarded-for': '10.0.0.99, 203.0.113.9' }
+    });
+    assert.strictEqual(blocked.status, 429);
+    assert.ok(Number(blocked.headers.get('retry-after')) >= 1);
+    const blockedText = await blocked.text();
+    assert.strictEqual(blockedText, '{"error":"Too Many Requests"}');
+
+    // Different client IP still allowed
+    const otherIp = await fetch(`${baseUrl}/`, {
+      headers: { 'x-forwarded-for': '203.0.113.10' }
+    });
+    assert.strictEqual(otherIp.status, 200);
   } finally {
     child.kill();
   }
@@ -449,7 +546,7 @@ try {
   // ignore Windows temp lock
 }
 
-console.log(`\nTotal Passed: ${passed} / 10\n`);
+console.log(`\nTotal Passed: ${passed} / 11\n`);
 if (process.exitCode && process.exitCode !== 0) {
   process.exit(process.exitCode);
 }
