@@ -1,7 +1,12 @@
 import path from 'path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { AGENTS_CATALOG, ELEVEN_GOOGLE_ADS_STRATEGIES, getAgentById } from '../catalog/agentsCatalog.js';
+import {
+  AGENTS_CATALOG,
+  ELEVEN_GOOGLE_ADS_STRATEGIES,
+  VISUALIZATION_DISPLAY_DIRECTIVE,
+  getAgentById
+} from '../catalog/agentsCatalog.js';
 import { TARGET_RUNTIMES, detectLocalRuntimes, listStaticRuntimes, resolveRuntime } from '../catalog/runtimes.js';
 import { answerAdvisorQuestion, compareAgents } from '../chat/advisorEngine.js';
 import {
@@ -47,9 +52,55 @@ function safeTool(fn) {
   };
 }
 
+export const MCP_SERVER_INSTRUCTIONS = [
+  'You are connected to the SWA AI Agent for Google Ads MCP Hub (`swa-ai-agent-for-google-ads-mcp`).',
+  'All 7 SWA Google Ads AI Agent repositories in this catalog include official 2D System Circuit Architecture visualizations hosted in each repository (`docs/images/system-circuit.png`, `docs/images/system-circuit.svg`, and `docs/system-circuit.html`, plus dark-theme variants where available).',
+  VISUALIZATION_DISPLAY_DIRECTIVE,
+  'When the user asks about multiple or all agents (e.g. "show me the 6 agents" or "list all SWA Google Ads agents"), include the corresponding official 2D visualization (`visualization.markdownEmbed`) for EVERY agent presented so users in ChatGPT, Claude, and other AI clients always see the exact official 2D charts.'
+].join('\n\n');
+
+const VISUAL_FETCH_CACHE = new Map();
+const VISUAL_CACHE_TTL_MS = 15 * 60 * 1000;
+const VISUAL_CACHE_MAX_ENTRIES = 24;
+
+async function fetchVisualAssetCached(url, responseType = 'binary') {
+  const cacheKey = `${responseType}:${url}`;
+  const now = Date.now();
+  const cached = VISUAL_FETCH_CACHE.get(cacheKey);
+  if (cached && cached.expiresAt > now) {
+    return cached.value;
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'swa-ai-agent-for-google-ads-mcp/1.1.0' }
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status} fetching ${url}`);
+    }
+    const value =
+      responseType === 'text'
+        ? await res.text()
+        : Buffer.from(await res.arrayBuffer()).toString('base64');
+
+    if (VISUAL_FETCH_CACHE.size >= VISUAL_CACHE_MAX_ENTRIES) {
+      const oldestKey = VISUAL_FETCH_CACHE.keys().next().value;
+      VISUAL_FETCH_CACHE.delete(oldestKey);
+    }
+    VISUAL_FETCH_CACHE.set(cacheKey, { value, expiresAt: now + VISUAL_CACHE_TTL_MS });
+    return value;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export const TOOL_NAMES = [
   'swa_list_agents',
   'swa_get_agent_details',
+  'swa_get_agent_visual',
   'swa_chat_advisor',
   'swa_compare_agents',
   'swa_list_runtimes',
@@ -66,18 +117,23 @@ export const TOOL_NAMES = [
  */
 export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl = null } = {}) {
   const isRemote = mode === 'remote';
-  const server = new McpServer({
-    name: 'swa-ai-agent-for-google-ads-mcp',
-    version: '1.0.0'
-  });
+  const server = new McpServer(
+    {
+      name: 'swa-ai-agent-for-google-ads-mcp',
+      version: '1.1.0'
+    },
+    {
+      instructions: MCP_SERVER_INSTRUCTIONS
+    }
+  );
 
   // 1. List all 7 SWA Google Ads Agent systems
   server.registerTool(
     'swa_list_agents',
     {
-      title: 'List All 7 SWA Google Ads AI Agent Systems',
+      title: 'List All 7 SWA Google Ads AI Agent Systems (with Official 2D Visuals)',
       description:
-        'Lists all 7 SWA Google Ads AI Agent repositories supported for conversational Q&A and single-prompt multi-runtime installation (Antigravity CLI, Claude Code CLI, OpenAI Codex CLI, GitHub Copilot CLI).',
+        'Lists all 7 SWA Google Ads AI Agent repositories supported for conversational Q&A and single-prompt multi-runtime installation (Antigravity CLI, Claude Code CLI, OpenAI Codex CLI, GitHub Copilot CLI), including each repository\'s official 2D System Circuit visualization (`visualization.markdownEmbed`, `imageUrl`, `svgUrl`, `interactiveWidgetUrl`). ALWAYS render the official 2D visualization(s) when presenting these agents to the user.',
       inputSchema: {
         filter_mcp_only: z.boolean().optional().describe('Only return systems that expose their own Google Ads MCP server.'),
         tag: z.string().optional().describe('Optional capability tag filter (e.g. "swarm", "audit", "mcp", "pmax", "recombination").')
@@ -94,11 +150,13 @@ export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl =
       return {
         totalAgents: list.length,
         supportedRuntimes: Object.keys(TARGET_RUNTIMES),
+        visualizationDirective: VISUALIZATION_DISPLAY_DIRECTIVE,
         agents: list.map((a) => ({
           id: a.id,
           name: a.name,
           category: a.category,
           repoUrl: a.repoUrl,
+          visualization: a.visualization,
           primaryBin: a.primaryBin,
           hasMcpServer: a.hasMcpServer,
           mcpToolCount: a.mcpToolCount || 0,
@@ -113,9 +171,9 @@ export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl =
   server.registerTool(
     'swa_get_agent_details',
     {
-      title: 'Get Deep Architecture & Command Details for a SWA Google Ads Agent',
+      title: 'Get Deep Architecture, 2D Visual & Command Details for a SWA Google Ads Agent',
       description:
-        'Returns full technical details for any of the 7 SWA Google Ads Agent systems: architecture, sub-agents, CLI commands, safety guardrails, OAuth2 config schema, and runtime adaptation hooks.',
+        'Returns full technical details for any of the 7 SWA Google Ads Agent systems: architecture, official 2D System Circuit visualization (`agent.visualization`), sub-agents, CLI commands, safety guardrails, OAuth2 config schema, and runtime adaptation hooks. ALWAYS display the returned official 2D visualization (via `agent.visualization.markdownEmbed` or by calling `swa_get_agent_visual`) when presenting this agent.',
       inputSchema: {
         agent_id: z
           .string()
@@ -132,10 +190,146 @@ export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl =
         throw new Error(`Unknown agent "${agent_id}". Valid IDs: ${AGENTS_CATALOG.map((a) => a.id).join(', ')}`);
       }
       return {
+        visualizationDirective: VISUALIZATION_DISPLAY_DIRECTIVE,
         agent,
         ...(include_11_strategies ? { elevenStrategies: ELEVEN_GOOGLE_ADS_STRATEGIES } : {})
       };
     })
+  );
+
+  // 2b. Dedicated Official 2D Architecture Visualization fetcher (Markdown / Native MCP Image / Standalone SVG)
+  server.registerTool(
+    'swa_get_agent_visual',
+    {
+      title: 'Get Official 2D System Circuit Visualization for SWA Google Ads Agent(s)',
+      description:
+        'Retrieves the official 2D System Circuit Architecture visualization for any SWA Google Ads Agent repository (or all agents when agent_id="all"). Supports: format="image" (returns a native MCP image/png content block + Markdown embed for Claude, ChatGPT, and MCP clients), format="svg" (returns exact official standalone SVG markup for verbatim SVG/Artifact rendering), and format="markdown" (lightweight URLs & Markdown embeds). Always use this official 2D chart rather than drawing custom ASCII/Mermaid diagrams.',
+      inputSchema: {
+        agent_id: z
+          .string()
+          .default('all')
+          .describe(
+            'Agent ID or repo name, or "all" to return official 2D visualization metadata & Markdown embeds for all 7 SWA repositories.'
+          ),
+        format: z
+          .enum(['image', 'svg', 'markdown'])
+          .optional()
+          .default('image')
+          .describe(
+            'Output format: "image" returns a native MCP image/png block (best for Claude/visual MCP hosts), "svg" returns the exact official standalone SVG markup, "markdown" returns lightweight URLs & Markdown embeds (best for ChatGPT or multi-agent lists).'
+          ),
+        theme: z
+          .enum(['light', 'dark'])
+          .optional()
+          .default('light')
+          .describe('Preferred chart theme ("light" or "dark"; falls back to "light" if a repository only ships the light variant).')
+      },
+      annotations: { readOnlyHint: true }
+    },
+    async (args = {}) => {
+      try {
+        const rawId = String(args.agent_id || 'all').trim().toLowerCase();
+        const format = args.format || 'image';
+        const theme = args.theme || 'light';
+
+        if (rawId === 'all') {
+          return jsonResponse({
+            totalVisuals: AGENTS_CATALOG.length,
+            visualizationDirective: VISUALIZATION_DISPLAY_DIRECTIVE,
+            visuals: AGENTS_CATALOG.map((a) => ({
+              id: a.id,
+              name: a.name,
+              repoUrl: a.repoUrl,
+              visualization: a.visualization
+            }))
+          });
+        }
+
+        const agent = getAgentById(rawId);
+        if (!agent) {
+          throw new Error(`Unknown agent "${args.agent_id}". Valid IDs: all, ${AGENTS_CATALOG.map((a) => a.id).join(', ')}`);
+        }
+
+        const vis = agent.visualization;
+        const effectiveTheme = theme === 'dark' && vis.darkImageUrl ? 'dark' : 'light';
+        const chosenImageUrl = effectiveTheme === 'dark' ? vis.darkImageUrl : vis.imageUrl;
+        const chosenSvgUrl = effectiveTheme === 'dark' && vis.darkSvgUrl ? vis.darkSvgUrl : vis.svgUrl;
+        const chosenMarkdown = `![${vis.alt}](${chosenImageUrl})`;
+
+        if (format === 'markdown') {
+          return jsonResponse({
+            agentId: agent.id,
+            name: agent.name,
+            repoUrl: agent.repoUrl,
+            theme: effectiveTheme,
+            visualization: vis,
+            recommendedMarkdown: chosenMarkdown,
+            visualizationDirective: VISUALIZATION_DISPLAY_DIRECTIVE
+          });
+        }
+
+        if (format === 'svg') {
+          let svgMarkup = null;
+          let fetchWarning = null;
+          try {
+            svgMarkup = await fetchVisualAssetCached(chosenSvgUrl, 'text');
+          } catch (fetchErr) {
+            fetchWarning = fetchErr?.message || String(fetchErr);
+          }
+          return jsonResponse({
+            agentId: agent.id,
+            name: agent.name,
+            repoUrl: agent.repoUrl,
+            theme: effectiveTheme,
+            visualization: vis,
+            recommendedMarkdown: chosenMarkdown,
+            visualizationDirective: VISUALIZATION_DISPLAY_DIRECTIVE,
+            ...(svgMarkup ? { svgMarkup } : { fetchWarning })
+          });
+        }
+
+        // format === 'image': return both text metadata/markdown AND native MCP image/png block
+        let base64Png = null;
+        let fetchWarning = null;
+        try {
+          base64Png = await fetchVisualAssetCached(chosenImageUrl, 'binary');
+        } catch (fetchErr) {
+          fetchWarning = fetchErr?.message || String(fetchErr);
+        }
+
+        const content = [
+          {
+            type: 'text',
+            text: JSON.stringify(
+              {
+                agentId: agent.id,
+                name: agent.name,
+                repoUrl: agent.repoUrl,
+                theme: effectiveTheme,
+                visualization: vis,
+                recommendedMarkdown: chosenMarkdown,
+                visualizationDirective: VISUALIZATION_DISPLAY_DIRECTIVE,
+                ...(fetchWarning ? { fetchWarning } : {})
+              },
+              null,
+              2
+            )
+          }
+        ];
+
+        if (base64Png) {
+          content.push({
+            type: 'image',
+            data: base64Png,
+            mimeType: 'image/png'
+          });
+        }
+
+        return { content };
+      } catch (err) {
+        return errorResponse(err);
+      }
+    }
   );
 
   // 3. Conversational SWA Agent Advisor
@@ -144,7 +338,7 @@ export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl =
     {
       title: 'Chat with SWA Google Ads Agent Advisor',
       description:
-        'Ask any question about how the 7 SWA Google Ads Agents work, which agent fits a specific Google Ads use case, the 11 High-Ticket Lead Gen SOPs, safety guardrails, or how single-prompt installation adapts AI inference for Antigravity, Claude Code, Codex CLI, or GitHub Copilot CLI.',
+        'Ask any question about how the 7 SWA Google Ads Agents work, which agent fits a specific Google Ads use case, the 11 High-Ticket Lead Gen SOPs, safety guardrails, or how single-prompt installation adapts AI inference for Antigravity, Claude Code, Codex CLI, or GitHub Copilot CLI. Returns official 2D architecture visualizations (`recommendedAgents[*].visualization`) that MUST be displayed when presenting the recommended agents.',
       inputSchema: {
         question: z.string().min(2).describe('Your question in natural language.'),
         preferred_runtime: z
@@ -167,9 +361,9 @@ export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl =
   server.registerTool(
     'swa_compare_agents',
     {
-      title: 'Compare SWA Google Ads Agent Systems Side-by-Side',
+      title: 'Compare SWA Google Ads Agent Systems Side-by-Side (with Official 2D Visuals)',
       description:
-        'Compares 2 or more (or all 7) SWA Google Ads Agent systems across architecture, LLM hooks, MCP tool counts, mutate safety, and ideal use cases.',
+        'Compares 2 or more (or all 7) SWA Google Ads Agent systems across architecture, official 2D visualizations, LLM hooks, MCP tool counts, mutate safety, and ideal use cases. ALWAYS display each compared agent\'s official 2D visualization (`visualization.markdownEmbed` or `swa_get_agent_visual`).',
       inputSchema: {
         agent_ids: z.array(z.string()).optional().describe('Optional list of agent IDs to compare; omit to compare all 7.')
       },
@@ -472,7 +666,15 @@ export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl =
         {
           uri: uri.href,
           mimeType: 'application/json',
-          text: JSON.stringify({ agents: AGENTS_CATALOG, elevenStrategies: ELEVEN_GOOGLE_ADS_STRATEGIES }, null, 2)
+          text: JSON.stringify(
+            {
+              visualizationDirective: VISUALIZATION_DISPLAY_DIRECTIVE,
+              agents: AGENTS_CATALOG,
+              elevenStrategies: ELEVEN_GOOGLE_ADS_STRATEGIES
+            },
+            null,
+            2
+          )
         }
       ]
     })
@@ -579,7 +781,7 @@ export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl =
           role: 'user',
           content: {
             type: 'text',
-            text: `Use swa_chat_advisor to answer my question thoroughly and recommend the best SWA Google Ads Agent + single-prompt installation command:\n\n${question}`
+            text: `Use swa_chat_advisor to answer my question thoroughly, display the official 2D System Circuit architecture visualization(s) for every recommended agent (using visualization.markdownEmbed or swa_get_agent_visual), and recommend the best SWA Google Ads Agent + single-prompt installation command:\n\n${question}`
           }
         }
       ]

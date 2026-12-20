@@ -65,6 +65,9 @@ test('1. Catalog registers all 7 SWA Google Ads Agent repositories and 11 SOP st
     assert.ok(a, `Missing expected catalog agent: ${id}`);
     assert.strictEqual(a.repoUrl, `https://github.com/SlavaWagner/${id}`);
     assert.strictEqual(getAgentById(a.repoUrl).id, id);
+    assert.ok(a.visualization && a.visualization.imageUrl.includes(`/SlavaWagner/${id}/main/docs/images/system-circuit.png`), `Missing visualization.imageUrl for ${id}`);
+    assert.ok(a.visualization.svgUrl.includes(`/SlavaWagner/${id}/main/docs/images/system-circuit.svg`), `Missing visualization.svgUrl for ${id}`);
+    assert.ok(a.visualization.markdownEmbed.startsWith('!['), `Missing visualization.markdownEmbed for ${id}`);
   }
   assert.strictEqual(ELEVEN_GOOGLE_ADS_STRATEGIES.length, 11);
 });
@@ -86,6 +89,8 @@ test('3. Chat Advisor answers agent, 11-SOP, OAuth2, safety, and multi-runtime q
     preferredRuntime: 'claude-code'
   });
   assert.strictEqual(swarmAns.recommendedAgents[0].id, 'agent-swarms-predictive-asset-testing');
+  assert.ok(swarmAns.visualizationDirective && /2D/i.test(swarmAns.visualizationDirective));
+  assert.ok(swarmAns.recommendedAgents[0].visualization?.markdownEmbed);
   assert.ok(swarmAns.answerSections.some((s) => /Multi-Runtime/i.test(s.topic)));
 
   const winAns = answerAdvisorQuestion('Which agent recombines 1000 assets into Super Ads?');
@@ -99,6 +104,8 @@ test('3. Chat Advisor answers agent, 11-SOP, OAuth2, safety, and multi-runtime q
 
   const cmp = compareAgents();
   assert.strictEqual(cmp.totalCompared, 7);
+  assert.ok(cmp.visualizationDirective && /2D/i.test(cmp.visualizationDirective));
+  assert.ok(cmp.comparisonMatrix.every((row) => Boolean(row.visualization?.imageUrl)));
 });
 
 // 4. Dry-run installation planner across all 4 runtimes
@@ -300,11 +307,14 @@ await asyncTest('8. Live Stdio MCP Server JSON-RPC lists all 10 tools, 3 resourc
         }
       }
 
-      if (responses.has(2) && responses.has(3) && responses.has(4) && responses.has(5)) {
+      if (responses.has(1) && responses.has(2) && responses.has(3) && responses.has(4) && responses.has(5)) {
         try {
           clearTimeout(timer);
+          const initRes = responses.get(1).result;
+          assert.ok(initRes.instructions && /2D/i.test(initRes.instructions), 'Missing MCP initialize instructions for 2D visuals');
           const tools = responses.get(2).result.tools;
           assert.strictEqual(tools.length, TOOL_NAMES.length);
+          assert.strictEqual(tools.length, 11);
           for (const tn of TOOL_NAMES) {
             assert.ok(tools.some((x) => x.name === tn), `Missing MCP tool ${tn}`);
           }
@@ -313,6 +323,7 @@ await asyncTest('8. Live Stdio MCP Server JSON-RPC lists all 10 tools, 3 resourc
 
           const advisorPayload = JSON.parse(responses.get(5).result.content[0].text);
           assert.strictEqual(advisorPayload.recommendedAgents[0].id, 'ads-multi-agent-system');
+          assert.ok(advisorPayload.recommendedAgents[0].visualization?.imageUrl);
           child.kill();
           resolve();
         } catch (err) {
@@ -396,17 +407,32 @@ await asyncTest('10. Live Cloud Run Streamable HTTP server handles /health, /, t
     assert.strictEqual(healthRes.status, 200);
     const healthJson = await healthRes.json();
     assert.strictEqual(healthJson.status, 'ok');
-    assert.strictEqual(healthJson.toolsRegistered, 10);
+    assert.strictEqual(healthJson.toolsRegistered, 11);
 
     const rootRes = await fetch(`${baseUrl}/`);
     assert.strictEqual(rootRes.status, 200);
     const rootJson = await rootRes.json();
     assert.strictEqual(rootJson.mcpEndpoint, `${baseUrl}/mcp`);
+    assert.ok(rootJson.supportedAgents.every((a) => Boolean(a.visualization?.imageUrl)));
 
     const mcpHeaders = {
       'content-type': 'application/json',
       accept: 'application/json, text/event-stream'
     };
+
+    const initHttpRes = await fetch(`${baseUrl}/mcp`, {
+      method: 'POST',
+      headers: mcpHeaders,
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 100,
+        method: 'initialize',
+        params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'verify-http', version: '1.0' } }
+      })
+    });
+    assert.strictEqual(initHttpRes.status, 200);
+    const initHttpJson = await initHttpRes.json();
+    assert.ok(initHttpJson.result.instructions && /2D/i.test(initHttpJson.result.instructions));
 
     const listRes = await fetch(`${baseUrl}/mcp`, {
       method: 'POST',
@@ -415,7 +441,26 @@ await asyncTest('10. Live Cloud Run Streamable HTTP server handles /health, /, t
     });
     assert.strictEqual(listRes.status, 200);
     const listJson = await listRes.json();
-    assert.strictEqual(listJson.result.tools.length, 10);
+    assert.strictEqual(listJson.result.tools.length, 11);
+
+    const visualAllRes = await fetch(`${baseUrl}/mcp`, {
+      method: 'POST',
+      headers: mcpHeaders,
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 101,
+        method: 'tools/call',
+        params: {
+          name: 'swa_get_agent_visual',
+          arguments: { agent_id: 'all', format: 'markdown' }
+        }
+      })
+    });
+    assert.strictEqual(visualAllRes.status, 200);
+    const visualAllRpc = await visualAllRes.json();
+    const visualAllPayload = JSON.parse(visualAllRpc.result.content[0].text);
+    assert.strictEqual(visualAllPayload.totalVisuals, 7);
+    assert.ok(visualAllPayload.visuals.every((v) => Boolean(v.visualization?.markdownEmbed)));
 
     const installRes = await fetch(`${baseUrl}/mcp`, {
       method: 'POST',

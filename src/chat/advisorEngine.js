@@ -1,4 +1,9 @@
-import { AGENTS_CATALOG, ELEVEN_GOOGLE_ADS_STRATEGIES, getAgentById } from '../catalog/agentsCatalog.js';
+import {
+  AGENTS_CATALOG,
+  ELEVEN_GOOGLE_ADS_STRATEGIES,
+  VISUALIZATION_DISPLAY_DIRECTIVE,
+  getAgentById
+} from '../catalog/agentsCatalog.js';
 import { TARGET_RUNTIMES, resolveRuntime } from '../catalog/runtimes.js';
 
 function tokenize(text) {
@@ -172,11 +177,13 @@ export function answerAdvisorQuestion(question, { preferredRuntime = null, focus
 
   return {
     question: q,
+    visualizationDirective: VISUALIZATION_DISPLAY_DIRECTIVE,
     recommendedAgents: effectiveMatches.map((a) => ({
       id: a.id,
       name: a.name,
       category: a.category,
       repoUrl: a.repoUrl,
+      visualization: a.visualization,
       hasMcpServer: a.hasMcpServer,
       mcpToolCount: a.mcpToolCount || 0,
       primaryCommand: a.primaryBin,
@@ -211,11 +218,13 @@ export function compareAgents(agentIds = null) {
 
   return {
     totalCompared: list.length,
+    visualizationDirective: VISUALIZATION_DISPLAY_DIRECTIVE,
     comparisonMatrix: list.map((a) => ({
       id: a.id,
       name: a.shortName,
       category: a.category,
       repoUrl: a.repoUrl,
+      visualization: a.visualization,
       architectureFamily: a.architectureFamily,
       usesLlm: a.hasLlmModule,
       hasMcpServer: a.hasMcpServer,

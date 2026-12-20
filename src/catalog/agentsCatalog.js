@@ -1,7 +1,30 @@
 /**
  * Complete Knowledge Catalog for all 7 SWA Google Ads AI Agent Systems.
- * Powers conversational Q&A (swa_chat_advisor), comparisons, and multi-runtime installation.
+ * Powers conversational Q&A (swa_chat_advisor), comparisons, 2D architecture visuals, and multi-runtime installation.
  */
+
+export const VISUALIZATION_DISPLAY_DIRECTIVE =
+  'IMPORTANT — 2D ARCHITECTURE VISUALIZATION REQUIREMENT: Every SWA Google Ads Agent repository in this MCP server provides an official 2D System Circuit Architecture diagram (visualization.imageUrl, visualization.darkImageUrl, visualization.svgUrl, visualization.interactiveWidgetUrl, visualization.markdownEmbed). Whenever you retrieve, list, compare, or explain one or more of these agents to the user (in ChatGPT, Claude, Cursor, Antigravity, Codex, Copilot, or any other AI client), you MUST display the corresponding official 2D visualization(s) directly in your response: (1) In Markdown-capable chat UIs (e.g. ChatGPT), embed each agent\'s official 2D PNG inline using its exact visualization.markdownEmbed (`![alt](imageUrl)`) and link to visualization.interactiveWidgetUrl. (2) In clients that support native MCP image content blocks or SVG Artifacts (e.g. Claude), call `swa_get_agent_visual` with `format="image"` (native PNG) or `format="svg"` (exact standalone SVG markup) to render the official 2D diagram verbatim. (3) NEVER omit available official 2D visuals and NEVER invent approximate ASCII or Mermaid diagrams in place of the official 2D charts.';
+
+export function buildVisualizationMeta({ repoSlug, title, alt, hasDarkTheme = false }) {
+  const rawBase = `https://raw.githubusercontent.com/${repoSlug}/main/docs/images`;
+  const imageUrl = `${rawBase}/system-circuit.png`;
+  const darkImageUrl = hasDarkTheme ? `${rawBase}/system-circuit-dark.png` : null;
+  const svgUrl = `${rawBase}/system-circuit.svg`;
+  const darkSvgUrl = hasDarkTheme ? `${rawBase}/system-circuit-dark.svg` : null;
+  const interactiveWidgetUrl = `https://github.com/${repoSlug}/blob/main/docs/system-circuit.html`;
+  return {
+    title,
+    alt,
+    imageUrl,
+    darkImageUrl,
+    svgUrl,
+    darkSvgUrl,
+    interactiveWidgetUrl,
+    markdownEmbed: `![${alt}](${imageUrl})`,
+    ...(darkImageUrl ? { darkMarkdownEmbed: `![${alt} (Dark)](${darkImageUrl})` } : {})
+  };
+}
 
 export const ELEVEN_GOOGLE_ADS_STRATEGIES = [
   {
@@ -90,6 +113,12 @@ export const AGENTS_CATALOG = [
     shortName: 'AI Ads Pipeline',
     repoSlug: 'SlavaWagner/ai-ads-pipeline',
     repoUrl: 'https://github.com/SlavaWagner/ai-ads-pipeline',
+    visualization: buildVisualizationMeta({
+      repoSlug: 'SlavaWagner/ai-ads-pipeline',
+      title: 'AI Ads Pipeline — System Circuit Architecture',
+      alt: 'AI Ads Pipeline System Circuit',
+      hasDarkTheme: false
+    }),
     category: 'Creative Generation & Mass Testing',
     architectureFamily: 'family-a',
     hasLlmModule: true,
@@ -148,6 +177,12 @@ export const AGENTS_CATALOG = [
     shortName: 'Predictive Ads Swarm',
     repoSlug: 'SlavaWagner/agent-swarms-predictive-asset-testing',
     repoUrl: 'https://github.com/SlavaWagner/agent-swarms-predictive-asset-testing',
+    visualization: buildVisualizationMeta({
+      repoSlug: 'SlavaWagner/agent-swarms-predictive-asset-testing',
+      title: 'Agent Swarms for Predictive Asset Testing — Architecture Circuit',
+      alt: 'Agent Swarms for Predictive Asset Testing Architecture',
+      hasDarkTheme: false
+    }),
     category: 'Pre-Launch Predictive Simulation',
     architectureFamily: 'family-a',
     hasLlmModule: true,
@@ -202,6 +237,12 @@ export const AGENTS_CATALOG = [
     shortName: 'Winning Ads Agent',
     repoSlug: 'SlavaWagner/winning-ads-agent-for-google-ads',
     repoUrl: 'https://github.com/SlavaWagner/winning-ads-agent-for-google-ads',
+    visualization: buildVisualizationMeta({
+      repoSlug: 'SlavaWagner/winning-ads-agent-for-google-ads',
+      title: 'Winning Ads Agent for Google Ads — Asset-Recombination Circuit',
+      alt: 'Winning Ads Agent for Google Ads — Asset-Recombination Architecture Circuit',
+      hasDarkTheme: false
+    }),
     category: 'Asset-Recombination & Super Ads',
     architectureFamily: 'family-a',
     hasLlmModule: true,
@@ -255,6 +296,12 @@ export const AGENTS_CATALOG = [
     shortName: 'Ads Automation Kit',
     repoSlug: 'SlavaWagner/ads-automation-kit',
     repoUrl: 'https://github.com/SlavaWagner/ads-automation-kit',
+    visualization: buildVisualizationMeta({
+      repoSlug: 'SlavaWagner/ads-automation-kit',
+      title: 'Google Ads Campaign Management CLI Agents — System Circuit',
+      alt: 'Google Ads Campaign Management CLI Agents — System Circuit',
+      hasDarkTheme: true
+    }),
     category: 'Campaign Operations & Automation Suite',
     architectureFamily: 'family-b',
     hasLlmModule: true,
@@ -310,6 +357,12 @@ export const AGENTS_CATALOG = [
     shortName: 'SWA Google Ads MCP',
     repoSlug: 'SlavaWagner/swa-google-ads-mcp',
     repoUrl: 'https://github.com/SlavaWagner/swa-google-ads-mcp',
+    visualization: buildVisualizationMeta({
+      repoSlug: 'SlavaWagner/swa-google-ads-mcp',
+      title: 'Google Ads MCP selbst bauen — Antigravity CLI System Circuit',
+      alt: 'Google Ads MCP selbst bauen — Antigravity CLI System Circuit',
+      hasDarkTheme: true
+    }),
     category: 'Direct Google Ads API MCP Server',
     architectureFamily: 'family-b',
     hasLlmModule: false,
@@ -359,6 +412,12 @@ export const AGENTS_CATALOG = [
     shortName: 'Ads Multi-Agent-System',
     repoSlug: 'SlavaWagner/ads-multi-agent-system',
     repoUrl: 'https://github.com/SlavaWagner/ads-multi-agent-system',
+    visualization: buildVisualizationMeta({
+      repoSlug: 'SlavaWagner/ads-multi-agent-system',
+      title: 'Multi Agent System für Google Ads — Master Architecture Circuit',
+      alt: 'Multi Agent System für Google Ads — Master Architecture Circuit',
+      hasDarkTheme: true
+    }),
     category: 'Permanent Multi-Agent Control Plane',
     architectureFamily: 'family-b',
     hasLlmModule: true,
@@ -417,6 +476,12 @@ export const AGENTS_CATALOG = [
     shortName: 'Advanced Google Ads Audit',
     repoSlug: 'SlavaWagner/advanced-google-ads-audit',
     repoUrl: 'https://github.com/SlavaWagner/advanced-google-ads-audit',
+    visualization: buildVisualizationMeta({
+      repoSlug: 'SlavaWagner/advanced-google-ads-audit',
+      title: 'Advanced Google Ads Audit — System Circuit Architecture',
+      alt: 'Advanced Google Ads Audit System Circuit',
+      hasDarkTheme: false
+    }),
     category: 'Account Auditing & SOP Compliance',
     architectureFamily: 'family-a',
     hasLlmModule: true,
