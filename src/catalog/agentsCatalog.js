@@ -131,7 +131,7 @@ export const AGENTS_CATALOG = [
     primaryBin: 'ai-ads-pipeline',
     packageName: 'ai-ads-pipeline-cli',
     summary:
-      'End-to-end 4-agent pipeline that pulls live Responsive Search Ads (RSAs) and Performance Max (PMax) assets via Google Ads API v24, scrapes landing pages for strict factual grounding, generates up to 400 framework-driven ad alternatives across 40 angles and 25 High-Conversion Hooks, sanitizes policy compliance, and uploads new variants strictly as PAUSED.',
+      'End-to-end 4-agent pipeline that pulls live Responsive Search Ads (RSAs) and Performance Max (PMax) assets via Google Ads API v26, scrapes landing pages for strict factual grounding, generates up to 400 framework-driven ad alternatives across 40 angles and 25 High-Conversion Hooks, sanitizes policy compliance, and uploads new variants strictly as PAUSED.',
     problemSolved:
       'Combats Creative Fatigue (CTR decay and rising CPL) by automating structured A/B/n copy testing at scale without unreviewed live spend.',
     keyCapabilities: [
@@ -273,7 +273,7 @@ export const AGENTS_CATALOG = [
       'pmax_copywriter (PMax Asset-Recombination Copywriter)'
     ],
     cliCommands: [
-      { command: 'winning-ads-agent setup', description: 'Configure Google Ads API v24 OAuth2 & AI provider' },
+      { command: 'winning-ads-agent setup', description: 'Configure Google Ads API v26 OAuth2 (Google Cloud, no Developer Token) & AI provider' },
       { command: 'winning-ads-agent dashboard', description: 'Launch interactive terminal dashboard and agent monitor' },
       { command: 'winning-ads-agent run-workflow', description: 'Run 4-stage Asset-Recombination workflow and upload PAUSED Super Ad' },
       { command: 'winning-ads-agent chat', description: 'Chat directly with RSA/PMax Analyst and Copywriter agents' }
@@ -379,7 +379,7 @@ export const AGENTS_CATALOG = [
     summary:
       'Lightweight, standalone unofficial Google Ads Model Context Protocol (MCP) server exposing 56 zod-validated tools covering the full Reporting API inventory, Keyword Planner research, arbitrary GAQL queries, and complete Mutate / Create / Update / Exclude operations with built-in validate_only dry-runs and PAUSED defaults.',
     problemSolved:
-      'Gives any MCP-compatible AI CLI direct, structured read AND write access to Google Ads API v24 without extra agent wrappers — unlike read-only MCP servers.',
+      'Gives any MCP-compatible AI CLI direct, structured read AND write access to Google Ads API v26 without extra agent wrappers — unlike read-only MCP servers.',
     keyCapabilities: [
       '5 Core & GAQL Tools (list_accessible_customers, get_account_hierarchy, get_customer_info, run_gaql_query, get_gaql_field_metadata)',
       '22 Reporting Tools (campaigns, ad groups, ads, asset groups, keywords, search terms, times, locations, impression share, change history, audiences, placements, assets, demographics, devices, landing pages, conversions, recommendations, budgets, shared sets, shopping/PMax insights, policy diagnostics)',
@@ -494,11 +494,11 @@ export const AGENTS_CATALOG = [
     primaryBin: 'advanced-google-ads-audit',
     packageName: 'advanced-google-ads-audit',
     summary:
-      'Autonomous Google Ads account audit engine built for High-Ticket Lead Generation. Connects to Google Ads API v24, scans live campaign structures, conversion actions, bidding strategies, RSAs/PMax assets, geo targets, and negative lists, and scores percentage compliance against 11 proprietary Strategy SOPs with a prioritized implementation roadmap.',
+      'Autonomous Google Ads account audit engine built for High-Ticket Lead Generation. Connects to Google Ads API v26, scans live campaign structures, conversion actions, bidding strategies, RSAs/PMax assets, geo targets, and negative lists, and scores percentage compliance against 11 proprietary Strategy SOPs with a prioritized implementation roadmap.',
     problemSolved:
       'Replaces multi-day manual account spreadsheet audits with an automated 11-SOP compliance scan that pinpoints conversion tracking leaks, bidding misalignment, geo waste, and missing creative diversity.',
     keyCapabilities: [
-      'Live Google Ads API v24 SearchStream checkup across campaigns, budgets, bidding, assets, locations, and conversions',
+      'Live Google Ads API v26 SearchStream checkup across campaigns, budgets, bidding, assets, locations, and conversions',
       'Scores percentage compliance across all 11 High-Ticket Lead Gen Strategy SOPs (01-11)',
       'Supports full account audit or targeted single-strategy deep dives (e.g., micro-location-testing, conversion-value-hierarchy)',
       'Generates structured Markdown and JSON audit reports with step-by-step action directives'

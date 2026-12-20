@@ -552,9 +552,10 @@ ${
 ## Core CLI Commands
 ${cmdList}
 
-## Google Ads OAuth2 Configuration
-- Uses the standard SWA \`config.json\` schema (\`customerId\`, \`developerToken\`, \`clientId\`, \`clientSecret\`, \`refreshToken\`, \`googleAdsVersion: "v24"\`).
-- Run \`npm run setup\` (or \`node ${agent.guardType === 'src-guard' ? 'bin/cli.js' : 'bin/index.js'} setup\`) to authenticate via \`http://localhost:8085\`.
+## Google Ads API v26 & OAuth2 Configuration (No Developer Token Required)
+- Google retired Google Ads API Developer Tokens on September 9, 2026 — API access is now managed directly in your Google Cloud project (Google Cloud Console -> Google Ads API -> Overview).
+- Uses the standard SWA \`config.json\` schema (\`customerId\`, \`clientId\`, \`clientSecret\`, \`refreshToken\`, \`googleAdsVersion: "v26"\`, optional \`loginCustomerId\` for MCCs).
+- Configure your Google Cloud OAuth Consent Screen (scope \`https://www.googleapis.com/auth/adwords\`), create an OAuth 2.0 Client ID (Desktop app or Web app with redirect URI \`http://localhost:8085\`), and run \`npm run setup\` (or \`node ${agent.guardType === 'src-guard' ? 'bin/cli.js' : 'bin/index.js'} setup\`) to authenticate via \`http://localhost:8085\`.
 
 ## Mandatory Safety Guardrails
 ${guardrailsList}
@@ -910,7 +911,7 @@ export function buildRemoteInstallBundle({
     ...(runtime.id !== 'antigravity'
       ? [`node --check src/swaRuntimeProvider.js${agent.hasLlmModule ? ` && node --check ${agent.llmModulePath}` : ''}`]
       : []),
-    `node ${entryScript} setup   # Configure Google Ads OAuth2 credentials (port 8085) locally`
+    `node ${entryScript} setup   # Configure Google Ads API v26 OAuth2 credentials via Google Cloud (port 8085, no Developer Token required)`
   ];
 
   return {

@@ -189,7 +189,7 @@ const server = http.createServer(async (req, res) => {
     sendJson(res, 200, {
       status: 'ok',
       service: 'swa-ai-agent-for-google-ads-mcp',
-      version: '1.1.0',
+      version: '1.2.0',
       transport: 'streamable-http',
       mode: 'remote',
       agentsSupported: AGENTS_CATALOG.length,
@@ -207,7 +207,7 @@ const server = http.createServer(async (req, res) => {
     const mcpUrl = `${baseUrl}/mcp`;
     sendJson(res, 200, {
       name: 'SWA AI Agent for Google Ads MCP',
-      version: '1.1.0',
+      version: '1.2.0',
       transport: 'Streamable HTTP (MCP)',
       mcpEndpoint: mcpUrl,
       healthEndpoint: `${baseUrl}/health`,

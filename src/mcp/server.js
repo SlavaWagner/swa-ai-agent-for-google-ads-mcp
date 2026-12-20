@@ -54,6 +54,7 @@ function safeTool(fn) {
 
 export const MCP_SERVER_INSTRUCTIONS = [
   'You are connected to the SWA AI Agent for Google Ads MCP Hub (`swa-ai-agent-for-google-ads-mcp`).',
+  'All 7 SWA Google Ads AI Agent repositories target Google Ads API v26 and use direct Google Cloud OAuth 2.0 authentication (Google retired Google Ads Developer Tokens on September 9, 2026 — no Developer Token or MCC account is required).',
   'All 7 SWA Google Ads AI Agent repositories in this catalog include official 2D System Circuit Architecture visualizations hosted in each repository (`docs/images/system-circuit.png`, `docs/images/system-circuit.svg`, and `docs/system-circuit.html`, plus dark-theme variants where available).',
   VISUALIZATION_DISPLAY_DIRECTIVE,
   'When the user asks about multiple or all agents (e.g. "show me the 6 agents" or "list all SWA Google Ads agents"), include the corresponding official 2D visualization (`visualization.markdownEmbed`) for EVERY agent presented so users in ChatGPT, Claude, and other AI clients always see the exact official 2D charts.'
@@ -120,7 +121,7 @@ export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl =
   const server = new McpServer(
     {
       name: 'swa-ai-agent-for-google-ads-mcp',
-      version: '1.1.0'
+      version: '1.2.0'
     },
     {
       instructions: MCP_SERVER_INSTRUCTIONS

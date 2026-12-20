@@ -107,7 +107,7 @@ export function answerAdvisorQuestion(question, { preferredRuntime = null, focus
 
   const asksAboutRuntimes = /claude|codex|copilot|antigravity|runtime|model|provider|adapt|install|switch|openai|anthropic/i.test(q);
   const asksAboutStrategies = /11 strateg|sop|conversion value|micro[- ]?location|pmax signal|budget shift|roas|cpa|angle/i.test(q);
-  const asksAboutOAuth = /oauth|8085|config\.json|credential|developer token|refresh token|auth/i.test(q);
+  const asksAboutOAuth = /oauth|8085|config\.json|credential|developer token|refresh token|auth|google cloud|consent screen|api access|v26/i.test(q);
   const asksAboutSafety = /safe|paused|validate_only|dry[- ]?run|mutate|tier|guardrail|risk/i.test(q);
 
   const sections = [];
@@ -155,9 +155,14 @@ export function answerAdvisorQuestion(question, { preferredRuntime = null, focus
 
   if (asksAboutOAuth) {
     sections.push({
-      topic: 'Shared Google Ads OAuth2 Credential Schema (Port 8085)',
+      topic: 'Shared Google Ads API v26 & Google Cloud OAuth2 Setup (No Developer Token Required)',
       content:
-        'All 7 SWA Google Ads Agents share the exact same config.json schema (customerId, developerToken, clientId, clientSecret, refreshToken, googleAdsVersion="v24", loginCustomerId) and OAuth2 loopback flow on http://localhost:8085 (scope https://www.googleapis.com/auth/adwords). When installing via swa_install_agent or swa_install_suite, you can pass existing_config_path to automatically link one shared config.json across every installed edition.'
+        'Google officially retired Google Ads API Developer Tokens on September 9, 2026. No Developer Token and no MCC account are required — API access and quotas are managed directly in your Google Cloud project:\n' +
+        '1. Create or select a Google Cloud Project at https://console.cloud.google.com/ and enable the Google Ads API.\n' +
+        '2. In Google Cloud Console -> Google Ads API -> Overview, choose your access tier: Test Access (automatic, 15,000 ops/day on test accounts), Explorer Access (2,880 ops/day on live accounts, typically auto-approved), Basic Access (15,000 ops/day, requires brand verification), or Standard Access (unlimited).\n' +
+        '3. Configure the OAuth Consent Screen (Google Auth Platform -> Branding / Audience / Data Access): set External or Internal, add scope https://www.googleapis.com/auth/adwords, and add your Google Ads email under Test Users if in External Testing mode.\n' +
+        '4. Create an OAuth 2.0 Client ID (Desktop app, or Web application with redirect URI http://localhost:8085) and copy clientId & clientSecret.\n' +
+        '5. All 7 SWA Google Ads Agents share the exact same config.json schema (customerId, clientId, clientSecret, refreshToken, googleAdsVersion="v26", optional loginCustomerId for MCCs) and loopback OAuth2 on http://localhost:8085. Pass existing_config_path during installation to reuse one config.json across every edition.'
     });
   }
 

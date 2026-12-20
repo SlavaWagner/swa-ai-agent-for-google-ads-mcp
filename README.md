@@ -182,19 +182,44 @@ Once registered and reloaded in your AI CLI, you can chat or install in a single
 
 ## Complete MCP Server Inventory
 
-### 10 MCP Tools
+### 11 MCP Tools
 | Tool Name | Purpose |
 | :--- | :--- |
-| `swa_list_agents` | List all 7 SWA Google Ads AI Agent systems (optional MCP-only or tag filter) |
-| `swa_get_agent_details` | Full architecture, sub-agents, CLI commands, guardrails & optional 11 SOPs for any system |
-| `swa_chat_advisor` | Natural-language Q&A, architecture explanations, agent recommendations & single-prompt recipes |
-| `swa_compare_agents` | Side-by-side comparison matrix across 2+ or all 7 SWA Google Ads Agent systems |
+| `swa_list_agents` | List all 7 SWA Google Ads AI Agent systems with official 2D visualizations (optional MCP-only or tag filter) |
+| `swa_get_agent_details` | Full architecture, official 2D visualization, sub-agents, CLI commands, guardrails & optional 11 SOPs for any system |
+| `swa_get_agent_visual` | Retrieve official 2D System Circuit visualizations (`markdown`, native MCP `image/png`, or standalone `svg`, light/dark) |
+| `swa_chat_advisor` | Natural-language Q&A, architecture explanations, Google Cloud OAuth2 setup, agent recommendations & single-prompt recipes |
+| `swa_compare_agents` | Side-by-side comparison matrix across 2+ or all 7 SWA Google Ads Agent systems (with official 2D visuals) |
 | `swa_list_runtimes` | List all 4 AI CLI runtimes & auto-detect locally installed CLIs and API keys |
 | `swa_plan_installation` | Dry-run preview of every file, LLM hook, guard patch, and MCP config before installing |
 | `swa_install_agent` | Single-prompt clone, multi-runtime AI & guard adaptation, `npm install`, syntax check & optional MCP registration |
 | `swa_install_suite` | Batch install and adapt multiple (or all 7) SWA Google Ads Agents for a chosen runtime |
 | `swa_list_installed` | Inspect all locally installed runtime-adapted SWA agent editions on disk |
 | `swa_generate_mcp_config` | Generate or write MCP registration config (JSON or Codex TOML) for this Hub or any installed SWA MCP agent |
+
+---
+
+## Google Ads API v26 & Google Cloud OAuth2 Setup (No Developer Token Required)
+
+> **No Developer Token Needed (Since September 9, 2026):** Google officially retired Google Ads API Developer Tokens on **September 9, 2026**. All 7 SWA Google Ads Agent repositories target **Google Ads API v26** and authenticate directly through your **Google Cloud Project** — no Manager (MCC) account or Developer Token is required.
+
+To connect any installed SWA Google Ads Agent to your Google Ads account:
+
+1. **Create or select a Google Cloud Project** in the [Google Cloud Console](https://console.cloud.google.com/).
+2. **Enable the Google Ads API:** Go to **APIs & Services → Library**, search for **Google Ads API**, and click **Enable**.
+3. **Choose your API Access Tier** under **Google Cloud Console → Google Ads API → Overview**:
+   - **Test Access (Automatic):** Enabled immediately (15,000 ops/day on test accounts).
+   - **Explorer Access:** Apply in Cloud Console for live production access (2,880 ops/day, typically auto-approved).
+   - **Basic Access:** 15,000 ops/day on live accounts (requires Explorer Access + Google Cloud brand verification).
+   - **Standard Access:** Unlimited daily operations (subject to compliance review).
+4. **Configure the OAuth Consent Screen** (**Google Auth Platform → Branding / Audience / Data Access**):
+   - Select **External** (or **Internal** for Google Workspace organizations) and fill in your App Name and contact emails.
+   - Under **Data Access → Scopes**, add `https://www.googleapis.com/auth/adwords`.
+   - If using **External** in **Testing** mode, add your Google Ads login email under **Audience → Test users**.
+5. **Create an OAuth 2.0 Client ID** (**Google Auth Platform → Clients → Create Client** or **APIs & Services → Credentials → Create Credentials → OAuth client ID**):
+   - Choose **Desktop app** (or **Web application** with Authorized redirect URI `http://localhost:8085`).
+   - Copy your **Client ID** and **Client Secret**.
+6. **Run local setup:** Inside any installed agent edition, run its `setup` command (loopback OAuth2 on `http://localhost:8085`) and enter your Google Ads **Customer ID** (plus optional **Login Customer ID** only if accessing a client account through an MCC).
 
 ### 3 MCP Resources
 * `swa://catalog/agents` — Full JSON catalog of all 7 SWA Google Ads Agents and 11 SOP strategies
