@@ -22,6 +22,8 @@ import {
 } from '../src/installer/agentInstaller.js';
 import { registerMcpServerInRuntime } from '../src/installer/mcpConfigManager.js';
 import { TOOL_NAMES } from '../src/mcp/server.js';
+import { listSops, getSopDetails, chatWithSops } from '../src/sops/sopEngine.js';
+import { listOffers, matchNeedsToOffers, negotiateOffer } from '../src/offers/negotiationEngine.js';
 
 let passed = 0;
 function test(name, fn) {
@@ -314,12 +316,12 @@ await asyncTest('8. Live Stdio MCP Server JSON-RPC lists all 10 tools, 3 resourc
           assert.ok(initRes.instructions && /2D/i.test(initRes.instructions), 'Missing MCP initialize instructions for 2D visuals');
           const tools = responses.get(2).result.tools;
           assert.strictEqual(tools.length, TOOL_NAMES.length);
-          assert.strictEqual(tools.length, 11);
+          assert.strictEqual(tools.length, 17);
           for (const tn of TOOL_NAMES) {
             assert.ok(tools.some((x) => x.name === tn), `Missing MCP tool ${tn}`);
           }
-          assert.strictEqual(responses.get(3).result.resources.length, 3);
-          assert.strictEqual(responses.get(4).result.prompts.length, 2);
+          assert.strictEqual(responses.get(3).result.resources.length, 5);
+          assert.strictEqual(responses.get(4).result.prompts.length, 4);
 
           const advisorPayload = JSON.parse(responses.get(5).result.content[0].text);
           assert.strictEqual(advisorPayload.recommendedAgents[0].id, 'ads-multi-agent-system');
@@ -407,7 +409,9 @@ await asyncTest('10. Live Cloud Run Streamable HTTP server handles /health, /, t
     assert.strictEqual(healthRes.status, 200);
     const healthJson = await healthRes.json();
     assert.strictEqual(healthJson.status, 'ok');
-    assert.strictEqual(healthJson.toolsRegistered, 11);
+    assert.strictEqual(healthJson.toolsRegistered, 17);
+    assert.strictEqual(healthJson.offersLoaded, 7);
+    assert.strictEqual(healthJson.googleAdsStrategiesLoaded, 11);
 
     const rootRes = await fetch(`${baseUrl}/`);
     assert.strictEqual(rootRes.status, 200);
@@ -441,7 +445,7 @@ await asyncTest('10. Live Cloud Run Streamable HTTP server handles /health, /, t
     });
     assert.strictEqual(listRes.status, 200);
     const listJson = await listRes.json();
-    assert.strictEqual(listJson.result.tools.length, 11);
+    assert.strictEqual(listJson.result.tools.length, 17);
 
     const visualAllRes = await fetch(`${baseUrl}/mcp`, {
       method: 'POST',
@@ -585,13 +589,70 @@ await asyncTest('11. HTTP server enforces security headers, strict Content-Type,
   }
 });
 
+// 12. SOP Portfolio & Google Ads Strategy Chat Module
+test('12. SOP Chat module loads all 12 ClickUp Portfolio SOP suites + 11 Google Ads strategies and answers queries', () => {
+  const all = listSops();
+  assert.strictEqual(all.totalGoogleAdsStrategies, 11);
+  assert.strictEqual(all.totalClickUpSuites, 12);
+  assert.ok(all.totalClickUpTasks >= 100);
+
+  const stratDetail = getSopDetails({ sopId: '01-conversion-value-hierarchy' });
+  assert.strictEqual(stratDetail.matchType, 'google-ads-strategy-skill');
+  assert.ok(stratDetail.sop.content.includes('Hockey-Stick'));
+
+  const taskDetail = getSopDetails({ sopId: 'GA-01' });
+  assert.strictEqual(taskDetail.matchType, 'clickup-sop-task');
+  assert.ok(taskDetail.tasks.length >= 1);
+
+  const chat = chatWithSops('Wie funktioniert die Hockey-Stick Conversion-Wert-Hierarchie und Ziel-ROAS?', { language: 'DE' });
+  assert.ok(chat.matchedGoogleAdsStrategies.length >= 1);
+  assert.strictEqual(chat.matchedGoogleAdsStrategies[0].id, '01-conversion-value-hierarchy');
+  assert.ok(chat.matchedPortfolioSopTasks.length >= 1);
+});
+
+// 13. Agent-to-Agent Offer Matching & Negotiation Module (All 7 Word Offers)
+test('13. Offer Matching & Negotiation module covers all 7 SWA Offers, matches needs & negotiates phased proposals', () => {
+  const catalog = listOffers();
+  assert.strictEqual(catalog.totalOffers, 7);
+
+  // Refinancing match for long sales cycle / cashflow pain
+  const refMatch = matchNeedsToOffers({
+    prospectBrief: 'Wir haben einen 9-monatigen Hochpreis Sales Cycle und Cashflow-Vorfinanzierung ist unser größtes Problem.',
+    salesCycleMonths: 9,
+    monthlyAdBudgetEur: 10000
+  });
+  assert.strictEqual(refMatch.topMatches[0].offerId, '02-refinancing-offers-ads');
+  assert.ok(refMatch.topMatches[0].fitScorePercent >= 70);
+
+  // AI Agent Consulting match for inhouse/agency team
+  const aiMatch = matchNeedsToOffers({
+    prospectBrief: 'Wir sind eine Performance-Agentur und wollen eigene Google Ads AI Agents & MCP Server aufbauen.',
+    teamSetup: 'agency',
+    wantsAiInfrastructure: true,
+    monthlyServiceBudgetEur: 500
+  });
+  assert.strictEqual(aiMatch.topMatches[0].offerId, '07-google-ads-ai-agent-consulting');
+
+  // Negotiation with budget cap & objection handling
+  const neg = negotiateOffer({
+    offerIds: ['02-refinancing-offers-ads'],
+    targetMonthlyBudgetEur: 900,
+    objections: ['zu teuer', 'keine langfristige Vertragsbindung'],
+    clientAgentSummary: 'Kunde hat aktuell max. 900 EUR netto/Monat Dienstleistungsbudget.'
+  });
+  assert.strictEqual(neg.negotiationStatus, 'COUNTER_PROPOSAL_PHASED_ENTRY');
+  assert.ok(neg.concessionsAndFlexOptions.length >= 1);
+  assert.ok(neg.objectionResolutions.length >= 2);
+  assert.ok(neg.draftProposalMarkdown.includes('monatlich kündbar'));
+});
+
 try {
   fs.rmSync(TMP_DIR, { recursive: true, force: true });
 } catch {
   // ignore Windows temp lock
 }
 
-console.log(`\nTotal Passed: ${passed} / 11\n`);
+console.log(`\nTotal Passed: ${passed} / 13\n`);
 if (process.exitCode && process.exitCode !== 0) {
   process.exit(process.exitCode);
 }

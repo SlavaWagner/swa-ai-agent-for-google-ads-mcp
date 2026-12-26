@@ -266,3 +266,38 @@ MIT License — see [LICENSE](LICENSE). Copyright (c) 2026 Slava Wagner.
 ## Built with Google Antigravity
 
 This project was created with the help of **Google Antigravity** (`agy`).
+
+
+---
+
+## Module 2: Chat with Portfolio SOPs & 11 Google Ads Strategy Skills
+
+Users and AI agents can query Slava Wagner Automations' complete operative SOP knowledge base directly over MCP:
+- **12 ClickUp Portfolio SOP Suites (DE & EN, 164 structured tasks)** covering Google Ads Lead Gen, Meta Ads Lead Gen, Instagram Abo-Maximierung, YouTube Shorts 1M Views Kit, Google Ads AI Agent Consulting, and BigQuery Forecasting Suite.
+- **11 Google Ads High-Ticket SOP Strategy Skills** (`01-conversion-value-hierarchy` through `11-kuenstliche-budget-ueberhoehung` from `SlavaWagner/advanced-google-ads-audit`).
+
+### SOP MCP Tools & Resource
+- `swa_list_sops` — List all ClickUp Portfolio SOP suites & 11 Google Ads strategy skills
+- `swa_get_sop_details` — Retrieve full step-by-step SOP guide by strategy ID, ClickUp suite ID, or ClickUp Task-ID (e.g. `GA-01`, `META-04`, `YT-05`, `AIC-11`)
+- `swa_chat_sops` — Natural-language conversational Q&A grounded in exact SOP steps, KPIs & tools
+- Resource: `swa://catalog/sops` · Prompt: `swa-chat-with-sops`
+
+---
+
+## Module 3: Agent-to-Agent Needs Discovery, Offer Matching & Negotiation
+
+Prospects — or **their own AI agents** — can connect to this MCP server to diagnose their marketing needs, match them against all **7 current Slava Wagner Automations Offers**, and negotiate scope, phased rollouts, budgets, and objections within official commercial guardrails (100% monthly cancellation, full account/CRM/AI ownership):
+
+1. `01-ads-offers-pmf-roadmap` — Ads Offers (PMF) Roadmap (**1.680 € netto/Mo**)
+2. `02-refinancing-offers-ads` — Refinancing Offers & Ads / Self-Liquidating Funnel (**3.500 € Setup + 2.500 € netto/Mo**)
+3. `03-google-ads-lead-gen-840` — Google Ads Leadgenerierung (**840 € netto/Mo**)
+4. `04-meta-ads-lead-gen` — Meta Ads Lead Gen & CRM-Sync (**1.260 € netto/Mo**)
+5. `05-instagram-abo-maximierung` — Instagram Abo-Maximierung (**840 € netto/Mo**)
+6. `06-youtube-shorts-1m-views-kit` — YouTube Shorts 1M Views Kit (**1.260 € netto/Mo**)
+7. `07-google-ads-ai-agent-consulting` — Google Ads & AI Agent Use Case Consulting (**420 € netto/Mo**)
+
+### Offer Matching & Negotiation MCP Tools & Resource
+- `swa_list_offers` — List all 7 current SWA Offers with transparent pricing & terms
+- `swa_match_needs_to_offers` — Weighted 0–100% Fit Matching, phased roadmap & open discovery questions
+- `swa_negotiate_offer` — Agent-to-Agent negotiation, phased-entry counter-proposals, objection resolution & Markdown proposal builder
+- Resource: `swa://catalog/offers` · Prompt: `swa-agent-negotiate-match`

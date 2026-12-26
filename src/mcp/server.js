@@ -18,6 +18,8 @@ import {
 } from '../installer/agentInstaller.js';
 import { buildMcpRegistrationSpec, buildRemoteMcpRegistrationSpec, registerMcpServerInRuntime } from '../installer/mcpConfigManager.js';
 import { buildRemoteInstallBundle } from '../installer/runtimeAdapter.js';
+import { listSops, getSopDetails, chatWithSops, loadSopsKnowledgeBase } from '../sops/sopEngine.js';
+import { listOffers, matchNeedsToOffers, negotiateOffer, loadOffersCatalog } from '../offers/negotiationEngine.js';
 
 function jsonResponse(payload) {
   return {
@@ -57,7 +59,9 @@ export const MCP_SERVER_INSTRUCTIONS = [
   'All 7 SWA Google Ads AI Agent repositories target Google Ads API v26 and use direct Google Cloud OAuth 2.0 authentication (Google retired Google Ads Developer Tokens on September 9, 2026 — no Developer Token or MCC account is required).',
   'All 7 SWA Google Ads AI Agent repositories in this catalog include official 2D System Circuit Architecture visualizations hosted in each repository (`docs/images/system-circuit.png`, `docs/images/system-circuit.svg`, and `docs/system-circuit.html`, plus dark-theme variants where available).',
   VISUALIZATION_DISPLAY_DIRECTIVE,
-  'When the user asks about multiple or all agents (e.g. "show me the 6 agents" or "list all SWA Google Ads agents"), include the corresponding official 2D visualization (`visualization.markdownEmbed`) for EVERY agent presented so users in ChatGPT, Claude, and other AI clients always see the exact official 2D charts.'
+  'When the user asks about multiple or all agents (e.g. "show me the 6 agents" or "list all SWA Google Ads agents"), include the corresponding official 2D visualization (`visualization.markdownEmbed`) for EVERY agent presented so users in ChatGPT, Claude, and other AI clients always see the exact official 2D charts.',
+  'SOP KNOWLEDGE BASE MODULE: Users and AI agents can chat directly with Slava Wagner\'s Portfolio SOPs (all 6 ClickUp Offer SOP suites in DE & EN with 164 tasks) and all 11 Google Ads High-Ticket SOP Strategy Skills using `swa_list_sops`, `swa_get_sop_details`, and `swa_chat_sops`.',
+  'AGENT-TO-AGENT OFFER MATCHING & NEGOTIATION MODULE: Prospects and their own AI agents can run structured needs discovery, match their requirements against Slava Wagner Automations\' 7 current Offers (`01`–`07`), and negotiate phased entry structures, budgets, bundles, and objections using `swa_list_offers`, `swa_match_needs_to_offers`, and `swa_negotiate_offer`.'
 ].join('\n\n');
 
 const VISUAL_FETCH_CACHE = new Map();
@@ -109,7 +113,13 @@ export const TOOL_NAMES = [
   'swa_install_agent',
   'swa_install_suite',
   'swa_list_installed',
-  'swa_generate_mcp_config'
+  'swa_generate_mcp_config',
+  'swa_list_sops',
+  'swa_get_sop_details',
+  'swa_chat_sops',
+  'swa_list_offers',
+  'swa_match_needs_to_offers',
+  'swa_negotiate_offer'
 ];
 
 /**
@@ -121,7 +131,7 @@ export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl =
   const server = new McpServer(
     {
       name: 'swa-ai-agent-for-google-ads-mcp',
-      version: '1.2.0'
+      version: '1.3.0'
     },
     {
       instructions: MCP_SERVER_INSTRUCTIONS
@@ -653,6 +663,164 @@ export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl =
     })
   );
 
+  // 11. List Portfolio SOPs & 11 Google Ads Strategy Skills
+  server.registerTool(
+    'swa_list_sops',
+    {
+      title: 'List SWA Portfolio SOPs (ClickUp Offers) & 11 Google Ads Strategy Skills',
+      description:
+        'Lists all Slava Wagner Automations Portfolio Strategy SOPs (all 6 ClickUp Offer SOP blueprints in DE/EN with 164 structured tasks) and all 11 Google Ads High-Ticket SOP Strategy Skills (01-conversion-value-hierarchy through 11-kuenstliche-budget-ueberhoehung).',
+      inputSchema: {
+        source: z
+          .enum(['all', 'clickup', 'google-ads'])
+          .optional()
+          .default('all')
+          .describe('Filter by SOP source: "all", "clickup" (Portfolio Offers), or "google-ads" (11 Strategy Skills).'),
+        language: z
+          .enum(['ALL', 'DE', 'EN'])
+          .optional()
+          .default('ALL')
+          .describe('Language filter for ClickUp Portfolio SOP suites (DE, EN, or ALL).'),
+        portfolio: z.string().optional().describe('Optional keyword filter (e.g. "Google Ads", "Meta", "YouTube", "Instagram", "Forecasting", "ROAS").')
+      },
+      annotations: { readOnlyHint: true }
+    },
+    safeTool(async ({ source, language, portfolio }) => listSops({ source, language, portfolio }))
+  );
+
+  // 12. Get full operative SOP details
+  server.registerTool(
+    'swa_get_sop_details',
+    {
+      title: 'Get Full Operative SOP Guide (Google Ads Strategy Skill or ClickUp Portfolio SOP/Task)',
+      description:
+        'Returns the complete step-by-step SOP guide, Definition of Done, KPIs, and tools for any Google Ads Strategy Skill (e.g. "01-conversion-value-hierarchy", "06-budget-shifting"), any ClickUp Portfolio SOP suite, or any individual ClickUp Task-ID (e.g. "GA-01", "META-04", "YT-05", "AIC-11").',
+      inputSchema: {
+        sop_id: z
+          .string()
+          .min(1)
+          .describe('Strategy ID/number (e.g. "01-conversion-value-hierarchy" or "06"), ClickUp suite ID, or ClickUp Task-ID (e.g. "GA-01").'),
+        include_tasks: z.boolean().optional().default(true).describe('When retrieving a full ClickUp suite, include all detailed task SOP steps.')
+      },
+      annotations: { readOnlyHint: true }
+    },
+    safeTool(async ({ sop_id, include_tasks }) => getSopDetails({ sopId: sop_id, includeTasks: include_tasks }))
+  );
+
+  // 13. Conversational Chat with SOPs
+  server.registerTool(
+    'swa_chat_sops',
+    {
+      title: 'Chat with SWA Portfolio SOPs & 11 Google Ads Strategy Skills',
+      description:
+        'Conversational Q&A over Slava Wagner\'s entire SOP knowledge base (ClickUp Portfolio Strategies + 11 Google Ads SOP Strategy Skills). Ask any operational or strategic marketing question in German or English to retrieve exact SOP steps, KPIs, frameworks, and tools.',
+      inputSchema: {
+        question: z.string().min(2).describe('Your question about Google Ads SOPs, Meta Ads, Instagram, YouTube Shorts, AI Agent Consulting, or Forecasting SOPs.'),
+        language: z.enum(['DE', 'EN', 'ALL']).optional().default('DE').describe('Preferred language for ClickUp Portfolio SOP matches.'),
+        scope: z.enum(['all', 'clickup', 'google-ads']).optional().default('all').describe('Search across all SOPs, only ClickUp portfolio SOPs, or only the 11 Google Ads strategies.'),
+        max_results: z.number().int().min(1).max(10).optional().default(5)
+      },
+      annotations: { readOnlyHint: true }
+    },
+    safeTool(async ({ question, language, scope, max_results }) =>
+      chatWithSops(question, { language, scope, maxResults: max_results })
+    )
+  );
+
+  // 14. List all 7 current SWA Offers
+  server.registerTool(
+    'swa_list_offers',
+    {
+      title: 'List All 7 Current Slava Wagner Automations Offers & Conditions',
+      description:
+        'Lists all 7 current Slava Wagner Automations (SWA) Offers (01 Ads Offers PMF Roadmap, 02 Refinancing Offers & Ads, 03 Google Ads Lead Gen 840€, 04 Meta Ads Lead Gen, 05 Instagram Abo-Maximierung, 06 YouTube Shorts 1M Views Kit, 07 Google Ads & AI Agent Use Case Consulting) with transparent pricing, deliverables, benchmarks, and monthly cancellation terms.',
+      inputSchema: {
+        channel: z.string().optional().describe('Optional channel filter (e.g. "google-ads", "meta-ads", "instagram", "youtube", "bigquery").'),
+        max_monthly_net_eur: z.number().optional().describe('Optional maximum monthly net budget filter in EUR.')
+      },
+      annotations: { readOnlyHint: true }
+    },
+    safeTool(async ({ channel, max_monthly_net_eur }) =>
+      listOffers({ channel, maxMonthlyNetEur: max_monthly_net_eur ?? null })
+    )
+  );
+
+  // 15. Agent-to-Agent Needs Discovery & Offer Matching
+  server.registerTool(
+    'swa_match_needs_to_offers',
+    {
+      title: 'Agent-to-Agent Needs Discovery & SWA Offer Matching Engine',
+      description:
+        'Enables prospects or their own AI agents to submit business goals, pain points, channels, budget, sales cycle, and team setup to receive a scored 0-100% Fit Match against all 7 Slava Wagner Automations Offers, a recommended phased roadmap, and open discovery questions.',
+      inputSchema: {
+        prospect_brief: z.string().optional().default('').describe('Free-text description of the customer situation, goals, and challenges.'),
+        goals: z.array(z.string()).optional().default([]).describe('Explicit business/marketing goals.'),
+        pain_points: z.array(z.string()).optional().default([]).describe('Current bottlenecks or pain points (e.g. high CPL, long sales cycle, missing PMF, manual ad ops).'),
+        channels: z.array(z.string()).optional().default([]).describe('Target channels (e.g. "google-ads", "meta-ads", "instagram", "youtube", "microsoft-ads").'),
+        monthly_ad_budget_eur: z.number().optional().describe('Planned monthly media ad spend in EUR.'),
+        monthly_service_budget_eur: z.number().optional().describe('Available monthly service/consulting budget (net EUR).'),
+        sales_cycle_months: z.number().optional().describe('Typical sales cycle length in months.'),
+        team_setup: z.enum(['unknown', 'founder', 'inhouse', 'agency']).optional().default('unknown').describe('Client team structure.'),
+        has_pmf: z.boolean().optional().describe('Whether the client already has proven Product-Market-Fit in paid ads.'),
+        wants_ai_infrastructure: z.boolean().optional().default(false).describe('True if the client wants to build their own AI agent / MCP infrastructure.'),
+        language: z.enum(['DE', 'EN']).optional().default('DE')
+      },
+      annotations: { readOnlyHint: true }
+    },
+    safeTool(async (args) =>
+      matchNeedsToOffers({
+        prospectBrief: args.prospect_brief,
+        goals: args.goals,
+        painPoints: args.pain_points,
+        channels: args.channels,
+        monthlyAdBudgetEur: args.monthly_ad_budget_eur ?? null,
+        monthlyServiceBudgetEur: args.monthly_service_budget_eur ?? null,
+        salesCycleMonths: args.sales_cycle_months ?? null,
+        teamSetup: args.team_setup,
+        hasPmf: args.has_pmf ?? null,
+        wantsAiInfrastructure: Boolean(args.wants_ai_infrastructure),
+        language: args.language
+      })
+    )
+  );
+
+  // 16. Agent-to-Agent Negotiation & Proposal Builder
+  server.registerTool(
+    'swa_negotiate_offer',
+    {
+      title: 'Agent-to-Agent Offer Negotiation, Objection Handling & Proposal Builder',
+      description:
+        'Allows prospects or their AI agents to negotiate scope, phased entry paths, budget limits, bundle sequences, and objections against Slava Wagner Automations\' 7 Offers within official commercial guardrails (monthly cancellation, 100% client ownership) and generates a structured Markdown proposal.',
+      inputSchema: {
+        offer_ids: z
+          .array(z.string())
+          .optional()
+          .default([])
+          .describe('Target offer IDs or numbers (e.g. ["03-google-ads-lead-gen-840", "07-google-ads-ai-agent-consulting"]). Omit to auto-match from client_agent_summary.'),
+        client_agent_summary: z.string().optional().default('').describe('Summary of the customer\'s situation, negotiation position, or counter-proposal.'),
+        target_monthly_budget_eur: z.number().optional().describe('Customer target monthly net service budget in EUR.'),
+        target_setup_budget_eur: z.number().optional().describe('Customer target one-time setup budget in EUR (if any).'),
+        objections: z.array(z.string()).optional().default([]).describe('Explicit objections or concerns (e.g. "long sales cycle", "too expensive", "no long contract", "want inhouse transfer").'),
+        requested_adjustments: z.array(z.string()).optional().default([]).describe('Requested scope adjustments, phased rollouts, or bundle wishes.'),
+        preferred_start: z.string().optional().default('sofort / nächster Monat'),
+        language: z.enum(['DE', 'EN']).optional().default('DE')
+      },
+      annotations: { readOnlyHint: true }
+    },
+    safeTool(async (args) =>
+      negotiateOffer({
+        offerIds: args.offer_ids,
+        clientAgentSummary: args.client_agent_summary,
+        targetMonthlyBudgetEur: args.target_monthly_budget_eur ?? null,
+        targetSetupBudgetEur: args.target_setup_budget_eur ?? null,
+        objections: args.objections,
+        requestedAdjustments: args.requested_adjustments,
+        preferredStart: args.preferred_start,
+        language: args.language
+      })
+    )
+  );
+
   // Native MCP Resources
   server.registerResource(
     'swa-agents-catalog',
@@ -737,6 +905,44 @@ export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl =
     })
   );
 
+  server.registerResource(
+    'swa-sops-knowledge-base',
+    'swa://catalog/sops',
+    {
+      title: 'SWA Portfolio SOPs & 11 Google Ads Strategy Skills',
+      description: 'Complete structured SOP knowledge base covering all 6 ClickUp Offer SOP suites (DE/EN) and 11 Google Ads SOP strategies.',
+      mimeType: 'application/json'
+    },
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          mimeType: 'application/json',
+          text: JSON.stringify(loadSopsKnowledgeBase(), null, 2)
+        }
+      ]
+    })
+  );
+
+  server.registerResource(
+    'swa-offers-catalog',
+    'swa://catalog/offers',
+    {
+      title: 'Slava Wagner Automations — 7 Current Offers & Negotiation Guardrails',
+      description: 'Structured catalog of all 7 current SWA Offers (01–07) with pricing, deliverables, benchmarks, and commercial negotiation guardrails.',
+      mimeType: 'application/json'
+    },
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          mimeType: 'application/json',
+          text: JSON.stringify(loadOffersCatalog(), null, 2)
+        }
+      ]
+    })
+  );
+
   // Native MCP Prompts
   server.registerPrompt(
     'swa-single-prompt-install',
@@ -783,6 +989,50 @@ export function createSwaGoogleAdsHubMcpServer({ mode = 'local', publicBaseUrl =
           content: {
             type: 'text',
             text: `Use swa_chat_advisor to answer my question thoroughly, display the official 2D System Circuit architecture visualization(s) for every recommended agent (using visualization.markdownEmbed or swa_get_agent_visual), and recommend the best SWA Google Ads Agent + single-prompt installation command:\n\n${question}`
+          }
+        }
+      ]
+    })
+  );
+
+  server.registerPrompt(
+    'swa-chat-with-sops',
+    {
+      title: 'Chat with SWA Portfolio SOPs & 11 Google Ads Strategy Skills',
+      description: 'Ask practical step-by-step questions about Slava Wagner\'s Portfolio SOPs (ClickUp Offers) and 11 Google Ads SOP Strategies.',
+      argsSchema: {
+        question: z.string().describe('Your operational or strategic SOP question.')
+      }
+    },
+    ({ question }) => ({
+      messages: [
+        {
+          role: 'user',
+          content: {
+            type: 'text',
+            text: `Use swa_chat_sops (and swa_get_sop_details if full steps are needed) to answer my SOP question with concrete ClickUp Task-IDs, Strategy numbers (01-11), KPIs, and actionable steps:\n\n${question}`
+          }
+        }
+      ]
+    })
+  );
+
+  server.registerPrompt(
+    'swa-agent-negotiate-match',
+    {
+      title: 'Agent-to-Agent Needs Discovery, Offer Matching & Negotiation',
+      description: 'Match a prospect\'s needs against Slava Wagner Automations\' 7 Offers and negotiate an optimal entry/bundle proposal.',
+      argsSchema: {
+        prospect_brief: z.string().describe('Describe the customer goals, budget, channels, sales cycle, or objections.')
+      }
+    },
+    ({ prospect_brief }) => ({
+      messages: [
+        {
+          role: 'user',
+          content: {
+            type: 'text',
+            text: `Act as an Agent-to-Agent Matching & Negotiation facilitator. First call swa_match_needs_to_offers using the brief below, present the top ranked Slava Wagner Automations Offers with Fit Scores and pricing, clarify any missing discovery questions, and call swa_negotiate_offer to produce a concrete phased proposal:\n\n${prospect_brief}`
           }
         }
       ]

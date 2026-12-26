@@ -1,0 +1,517 @@
+{
+  "generatedAt": "2026-12-26",
+  "provider": {
+    "name": "Slava Wagner Automations (SWA)",
+    "founder": "Slava Wagner",
+    "vatId": "DE370094146",
+    "website": "https://www.slavawagner.de",
+    "mcpEndpoint": "https://swa-ai-agent-for-google-ads-mcp-525880151968.europe-west1.run.app/mcp"
+  },
+  "commercialGuardrails": {
+    "currency": "EUR",
+    "vatRatePercent": 19,
+    "defaultCancellation": "Alle Pakete sind monatlich kündbar (kein langfristiger Lock-in).",
+    "ownershipGuarantee": "100 % Eigentum an Werbekonten, CRM, Creatives, SOPs und aufgebauter AI-Infrastruktur verbleibt beim Kunden.",
+    "negotiationPrinciples": [
+      "Keine willkürlichen Rabatte auf Kern-Honorare — stattdessen intelligente Scope-, Phasen- oder Einstiegspaket-Anpassung (z. B. Start mit 07 AI Agent Consulting 420 €/Mo oder 03 Google Ads Lead Gen 840 €/Mo vor Skalierung in 01 PMF Roadmap oder 02 Refinancing).",
+      "Bei langen Sales Cycles / Cashflow-Engpass: 02 Refinancing Offers & Ads (Self-Liquidating Front-End-Checkout) oder gestaffelter Start über 01 PMF Roadmap.",
+      "Bei Inhouse-Teams/Agenturen mit Wunsch nach Eigenständigkeit: 07 AI Agent Use Case Consulting (Done-With-You, 420 € netto/Mo) oder Hybrid aus 03/06 + 07.",
+      "Verbindliche Individualkonditionen, Sonder-Bundles & Starttermin werden im persönlichen Strategie-Call mit Slava Wagner final bestätigt."
+    ]
+  },
+  "offers": [
+    {
+      "id": "01-ads-offers-pmf-roadmap",
+      "number": 1,
+      "file": "01_Angebot_Ads_Offers_PMF_Roadmap_slavawagner.docx",
+      "name": "Ads Offers (PMF): Roadmap — Kreation, Iteration & Feinschliff für planbaren Umsatz",
+      "shortName": "Ads Offers PMF Roadmap",
+      "category": "Offer Strategy & PMF",
+      "deliveryMode": "Done-With-You Coaching & System-Debugging",
+      "channels": [
+        "google-ads",
+        "meta-ads",
+        "sales-funnel"
+      ],
+      "pricing": {
+        "setupNetEur": 0,
+        "setupGrossEur": 0,
+        "monthlyNetEur": 1680.0,
+        "monthlyGrossEur": 1999.2,
+        "vatRatePercent": 19,
+        "billingCycle": "monatlich",
+        "recommendedDuration": "3–6 Monate PMF-Sprint",
+        "cancellationTerms": "monatlich kündbar",
+        "priceNote": "Vorschlag — frei anpassbar je nach Projektumfang"
+      },
+      "targetAudience": [
+        "B2B-Unternehmen & High-Ticket-Anbieter ohne stabilen Product-Market-Fit in Paid Ads",
+        "Anbieter mit zu wenig Leads, schwacher Leadqualität oder niedrigen Abschlussquoten im Closers Call",
+        "Teams mit unsichtbaren Wachstums-Engpässen (Limfac) zwischen Ads, Setting und Vertrieb"
+      ],
+      "painsSolved": [
+        "Unklarer Product-Market-Fit (Leads zu teuer oder schlechte Abschlussquote in Verkaufsgesprächen)",
+        "Keine systematische Angebots- & Hebel-Iteration",
+        "Kalt-Lead-Engpässe (Setting, Speed-to-Lead, Einwandbehandlung, Show-Up-Rate)",
+        "Wachstumsblockade durch ungeklärten limitierenden Faktor (Limfac)"
+      ],
+      "corePillars": [
+        "Offer-Erstellung & 20-Hebelwirkungen-Loop (White-Space-Radar, PAA & Related Queries -> Top 3 testen & iterativ austauschen)",
+        "Geschäftsprozess-Debugging entlang der 7 Kalt-Lead-Engpässe (inkl. Speed-to-Lead-SLA & 1-Minuten-Setting-Skript)",
+        "Laufende Limfac-Steuerung über Marketing, Offer, Cashflow, Fulfillment & Vertrieb"
+      ],
+      "benchmarks": [
+        "Validierte 20er-Hebel-Matrix & 3-Hebel-Verkaufspräsentation",
+        "Planbare Leads + verlässliche Abschlussquoten im Closers Call"
+      ],
+      "idealWhen": {
+        "hasPmf": false,
+        "minMonthlyBudgetEur": 1500,
+        "salesCycleMonthsMin": 1
+      },
+      "relatedSopIds": [
+        "02-angles-detection",
+        "03-ads-frameworks"
+      ],
+      "keywords": [
+        "pmf",
+        "product-market-fit",
+        "offer",
+        "angebot",
+        "hebelwirkung",
+        "limfac",
+        "engpass",
+        "closers call",
+        "setting",
+        "abschlussquote",
+        "vertrieb",
+        "roadmap",
+        "kalt-lead"
+      ],
+      "sourceFile": "01_Angebot_Ads_Offers_PMF_Roadmap_slavawagner.docx",
+      "fullDocumentExcerpt": "Ads Offers (PMF): Roadmap // Kreation, Iteration & Feinschliff für planbaren Umsatz\n– 20-Hebelwirkungen-Loop · Geschäftsprozess-Debugging (7 Engpässe) · Limfac-Steuerung | Slava Wagner | USt-IdNr: DE370094146\nProduct-Market-Fit (PMF) in bezahlter Neukundengewinnung bedeutet, dass a) konstant viele Leads zu wirtschaftlichen Kosten über Ads eingehen und b) die Abschlussquoten in den Closers Calls (Video-Verkaufspräsentationen) verlässlich stimmen. Diese Roadmap verbindet systematische Marktforschung (Google Ads White-Space-Radar, People Also Asked & Related Queries), den datengetriebenen 3-aus-20-Hebelwirkungen-Austausch-Loop, kompromissloses Geschäftsprozess-Debugging entlang der 7 Kalt-Lead-Engpässe und laufende Limfac-Auflösung.\nDie 3 Kernblöcke der Ads-Offers-PMF-Roadmap\n1. Offer-Erstellung & 20-Hebelwirkungen-LoopJede Verbindung aus Customer Pain Point + Solution Frame ergibt 1 Hebelwirkung. Wir recherchieren 20 Hebelwirkungen aus echten Markt-, PAA- und Related-Queries-Daten, testen die 3 stärksten auf Landingpage, Ads & im Closers Call und tauschen schwache Punkte iterativ aus, bis Leads UND Abschlüsse passen.\n2. Geschäftsprozess-Debugging (7 Engpässe)Keine Ausreden mehr bei Kalt-Leads: Wir lokalisieren den aktiven Primär-Engpass entlang der 7 Stufen (Leads -> Setting -> Closers Calls -> Offer-Pitch -> Call-to-Call-Iteration auf ~30 % -> Fast-Käufer-Audit) und schalten systematisch in Phase 7: Reines Executen.\n3. Limfac-Analyse & SkalierungJedes Wachstum stößt auf genau einen limitierenden Faktor (Limfac) — oft verdeckt in Ad-Produktion, Offer-Mikro-Weichenstellungen, Cashflow/Sales-Cycle oder Vertriebskapazität. Wir lösen jeden Engpass der Reihe nach auf und öffnen so die nächste Umsatzstufe.\nGesamt-Roadmap auf einen Blick: Von der Recherche zur planbaren Umsatzmaschine\nBlock / Phase\nZentrale Ablaufschritte (ClickUp SOP-IDs)\nEingesetzte Methoden & Tools\nErwarteter Outcome\nBlock 1Offer-Erstellung(Woche 1–4+)\nUmsatz-Rückwärtskalkulation (OFF-01), Google Ads White-Space-Radar (OFF-02), PAA & Related Queries (OFF-03), 20 Hebelwirkungen (OFF-04), Top-3-Offer (OFF-05), LP & Ads + Closers-Präsentation (OFF-06/07) & 3-aus-20 Swap-Loop (OFF-08).\nUnit-Economics-Formel, Ads Transparency Center, PAA / Related Queries, 20er-Hebel-Matrix\nKlares 10x-Ad-Spend-Modell, differenziertes Top-3-Offer & Resonanz auf LP + im Verkaufsgespräch.\nBlock 2Geschäftsprozess-Debugging(Monat 1–4)\nAusreden-Stopp & Ist-Diagnose (DBG-01), Engpass 1 Leads/Massenansatz (DBG-02), Engpass 2 Setting-SLA (DBG-03), Engpass 3 Closers Calls ~20 % (DBG-04), Engpass 4 Pitch-Sprint (DBG-05), Engpass 5 Call-to-Call auf ~30 % (DBG-06), Engpass 6 Fast-Käufer (DBG-07) -> Phase 7 Executen (DBG-08).\n7-Roadblocks-Audit, Speed-to-Lead-SLA, 1-Min.-Setting-Skript, Call-Protokollierung\nStabile Terminquote (~20 %), starke Close-Rate (~25–30 %) & wiederholbare Umsatz-Routine.\nBlock 3Limfac-Steuerung(Laufend)\nGanzheitliches Limfac-Audit (LIM-01), Ad-/Produktions-Limfac (LIM-02), verdeckter Offer-Mikro-Limfac (LIM-03), Cashflow-/Sales-Cycle-Limfac (LIM-04), Vertriebskapazität (LIM-05) & wiederkehrender Limfac-Review-Loop (LIM-06).\nLimfac-Root-Cause-Analyse, Pipeline-Audit, Cashflow-Brücken-Modell, Kapazitätsplanung\nKein Wachstums-Plateau: Jeder aktive Flaschenhals wird präzise freigeschaltet.\nTeil I: Offer-Erstellung & 20-Hebelwirkungen-Loop (OFF-01 bis OFF-08)\nslavawagner.de\nSystematische Identifikation echter Kundenprobleme und iterativer Austausch auf Basis realer Markt- und Verkaufsdaten:\nSchritt (ID)\nWas konkret umgesetzt wird\nWo / Methode\nErgebnis (Definition of Done)\nOFF-01Unit Economics\nUmsatz-Rückwärtskalkulation & Bruchpunkt-Analyse (Leads -> Offers -> Sales): Berechnung tragfähiger CPL-, Termin- und Akquisekosten (z. B. Ziel 10x Ad Spend).\nUnit-Economics-Sheet / CRM\nVerbindlicher CPL- und Abschluss-Korridor als wirtschaftlicher Kompass.\nOFF-02White-Space-Radar\nAnalyse bestehender Google Ads Wettbewerberanzeigen im Markt: Klassifizierung nach BESETZT (Standard-Versprechen) vs. LÜCKE (unbesetzte Werthebel).\nGoogle Ads Transparency Center / White-Space-Radar\nVollständige Wettbewerbs-Matrix zeigt klar, wo echte Differenzierung liegt.\nOFF-03PAA & Related Queries\nTiefenrecherche über Google People Also Asked (PAA) und Related Queries, um den echten Need, drängende Fragen, Ängste und Kaufbarrieren in Kundensprache zu erfassen.\nPAA / Related Queries / FAQ-Cluster\nDatengestützte Liste echter Kundenfragen und Kaufmotive.\nOFF-0420 Hebelwirkungen\nAusarbeitung von 20 konkreten Hebelwirkungen (1 Customer Pain Point + 1 Solution Frame = 1 Hebelwirkung) inkl. Priorisierung nach Schmerzintensität & White-Space-Potenzial.\n20er-Hebelwirkungen-Matrix\n20 gerankte Hebelwirkungen als strategisches Test-Backlog.\nOFF-05 / OFF-06Top-3-Offer, LP & Ads\nAuswahl der 3 stärksten Hebelwirkungen für das Offer (Door-Opener / Paket). Aufbau von Landingpage (Message-Match) und Google/Meta Ads-Test-Assets auf Basis dieser Top 3.\nLandingpage / RSA & Meta Ads\nScharfes Front-End-Offer mit 100 % Message-Match Ads <-> LP live.\nOFF-07 / OFF-08Closers Pitch & Swap\nErstellung der dreiteiligen Closers-Call-Präsentation um die Top-3-Hebel. Iterativer 3-aus-20 Hebel-Austausch: Zeigt ein Punkt auf der LP oder im Call schwache Resonanz, wird er durch den nächsten aus der 20er-Liste ersetzt.\nClosers Calls + LP-Tracking (alle 5–10 Calls / 14 Tage)\nAlle 3 Hebel lösen spürbare Begeisterung aus -> Leads & Abschlüsse passen.\nTeil II: Geschäftsprozess-Debugging entlang der 7 Engpässe (DBG-01 bis DBG-08)\nslavawagner.de\nStatt Kalt-Leads pauschal als „schlecht“ abzustempeln, debuggen wir Schritt für Schritt die exakte Bruchstelle im Vertriebs- und Konversionsprozess:\nEngpass / Schritt\nKonkrete Diagnose & Behebung\nZiel-Benchmark / KPI\nDBG-01: Ausreden-Stopp & Audit\nObjektive Standortbestimmung entlang aller 7 Stufen (Leads -> Setting -> Termin -> Pitch -> Closing -> Fast-Käufer -> Execution). Identifikation des EINEN aktiven Primär-Engpasses.\nPrimär-Engpass eindeutig belegt statt Bauchgefühl.\n"
+    },
+    {
+      "id": "02-refinancing-offers-ads",
+      "number": 2,
+      "file": "02_Angebot_Refinancing_Offers_Ads_slavawagner.docx",
+      "name": "Refinancing Offers & Ads — Self-Liquidating Funnel, Abo-Maximierung & Value Ladder",
+      "shortName": "Refinancing Offers & Ads (Self-Liquidating Funnel)",
+      "category": "Cashflow & High-Ticket Funnel",
+      "deliveryMode": "Done-For-You Setup + Laufende Full-Funnel-Betreuung",
+      "channels": [
+        "google-ads",
+        "meta-ads",
+        "instagram",
+        "youtube",
+        "funnel"
+      ],
+      "pricing": {
+        "setupNetEur": 3500.0,
+        "setupGrossEur": 4165.0,
+        "monthlyNetEur": 2500.0,
+        "monthlyGrossEur": 2975.0,
+        "vatRatePercent": 19,
+        "billingCycle": "Einmaliges Setup + monatliche Betreuung",
+        "recommendedDuration": "6 Monate",
+        "cancellationTerms": "monatlich kündbar",
+        "priceNote": "Vorschlag — skalierbar auf hohe Ad-Spend-Volumina"
+      },
+      "targetAudience": [
+        "Hochpreis-B2B- & Beratungsunternehmen mit langen Sales Cycles (3–24 Monate)",
+        "Unternehmen mit Cashflow-Limfac durch Vorfinanzierung von 5.000–50.000 €/Monat Ad Spend",
+        "Marken, die hoch-committete Käufer-Leads über bezahlte Front-End-Checkouts (z. B. 99 €) generieren wollen"
+      ],
+      "painsSolved": [
+        "Lange Sales Cycles zwingen zu monatelanger Vorfinanzierung von Werbebudget (Cashflow-Limfac)",
+        "Unqualifizierte, unverbindliche kostenlose Leads mit niedriger Show-Up-Rate",
+        "Fehlende Value Ladder zwischen kaltem Traffic und fünfstelligen Backend-Deals"
+      ],
+      "corePillars": [
+        "Deep-Pain Front-End-Offer & Online-Checkout (z. B. 99 € Erstberatung bei Grenzkosten <= 95 € CPA via Calendly + Stripe)",
+        "TOFU/MOFU/BOFU Aufwärm-Maschine (Instagram 1€-Massentest + YouTube Shorts/Abos + Educational Videos)",
+        "Russell Brunson Value Ladder (Free -> 99 € Checkout -> Mid-Ticket 249 € -> Audit 840–3.000 € -> 5-stelliges Backend) & 14-Tage-Shifting"
+      ],
+      "benchmarks": [
+        "Cashflow-neutrale Skalierung: z. B. 10.000 € Ad Spend -> ~10.000 € Front-End-Refinanzierung + ~90.000 € Backend-Potenzial",
+        "Break-Even Front-End CPA <= 95 € bei 99 € Checkout"
+      ],
+      "idealWhen": {
+        "longSalesCycle": true,
+        "minMonthlyBudgetEur": 2500,
+        "salesCycleMonthsMin": 3
+      },
+      "relatedSopIds": [
+        "01-conversion-value-hierarchy",
+        "06-budget-shifting"
+      ],
+      "keywords": [
+        "refinancing",
+        "self-liquidating",
+        "cashflow",
+        "sales cycle",
+        "vorfinanzierung",
+        "value ladder",
+        "checkout",
+        "99",
+        "tofu",
+        "mofu",
+        "bofu",
+        "hochpreis",
+        "high-ticket",
+        "backend",
+        "break-even"
+      ],
+      "sourceFile": "02_Angebot_Refinancing_Offers_Ads_slavawagner.docx",
+      "fullDocumentExcerpt": "Refinancing Offers & Ads // Self-Liquidating Funnel, Abo-Maximierung & Value Ladder für Hochpreis-Lead-Gen\n– Cashflow-neutrale Lead-Akquise (z. B. 99 € Checkout <= 95 € CPA) · TOFU/MOFU/BOFU · Russell Brunson Value Ladder | Slava Wagner | USt-IdNr: DE370094146\nIm Hochpreis-Lead-Gen zwingen lange Sales Cycles Unternehmen oft dazu, über Monate erhebliches Werbebudget vorzufinanzieren — ein kritischer Cashflow-Limfac, besonders in wirtschaftlich angespannten Zeiten. Das Refinancing-System löst diesen Engpass vollständig auf: Durch bezahlte Online-Checkouts (z. B. Erstberatung für 99 € bei Grenzkosten bis <= 95 € via Calendly) refinanzieren sich Ihre Werbeausgaben laufend selbst (z. B. 10.000 € Ad Spend -> ~10.000 € Front-End-Einnahmen). Sie erhalten faktisch kostenlose, extrem committete Leads weit in der Entscheidungsphase — als Sprungbrett für fünfstellige Backend-Transaktionen (z. B. 90.000 €+ Monatsumsatz bei 10.000 € Ad Spend).\nDie 3 tragenden Säulen des Refinancing-Systems\n1. Deep-Pain-Offer & Online-CheckoutAuf Basis von White-Space-, PAA- und 20-Hebelwirkungen-Analyse entwickeln wir ein unwiderstehliches Front-End-Offer (z. B. 99 € Erstberatung) auf einer extrem tiefen Schmerzpunkt- & Traum-Endzustand-Landingpage mit direktem Online-Checkout.\n2. Full-Funnel Ads + Abo-MaximierungKombination aus Instagram Ads & YouTube Ads Abo-Maximierung (aufbauend als warmer Retargeting-Pool), TOFU- & MOFU-Kampagnen (Listicles & Educational Videos) sowie gezielten BOFU-Sales-Ads auf den Online-Checkout.\n3. Russell Brunson Value LadderNach dem Einstieg verwandelt eine vollautomatisierte Newsletter- & Funnel-Architektur (2-Tages-Sequenz, Webinare, Upsells) Kontakte in wiederholte Online-Käufe und übergibt hochqualifizierte Käufer in Ihre fünfstelligen Hauptangebote.\nGesamt-Architektur auf einen Blick: Von der Refinanzierungs-Kalkulation bis 10k+ Skalierung\nPhase\nKernschritte (ClickUp SOP-IDs)\nKanäle & Systeme\nZiel-Outcome\nPhase 1Refinancing-Fundament(Woche 1–2)\nGrenzkosten- & Backend-Kalkulation (REF-01), White-Space & PAA Deep-Pain-Recherche (REF-02), 20 Hebelwirkungen & Top-3-Offer (REF-03), Deep-Pain/Dream-State-LP mit Online-Checkout (REF-04) & Live-Dashboard 'Am offenen Herzen' (REF-05).\nPAA / Transparency Center / LP + Calendly Checkout / Live-Dashboard\nFront-End-Checkout live & transparentes Break-Even-Tracking (<= 95 € bei 99 €).\nPhase 2Abo-Maximierung & Full-Funnel(Woche 2–3)\nInstagram Ads Abo-Maximierung (FUN-01), YouTube Ads Abo-Maximierung & Shorts (FUN-02), TOFU Listicles & Educational Videos (FUN-03), MOFU Deep Educational & Proof (FUN-04) & BOFU-Sales-Ads im Retargeting (FUN-05).\nInstagram Ads / YouTube Ads / Meta & Google Retargeting\nWarm-Audiences wachsen kontinuierlich; BOFU-Ads konvertieren direkt auf Checkout.\nPhase 3Value Ladder & Newsletter(Woche 3–6)\n5-stufige Value Ladder nach Russell Brunson (VAL-01), risikofreier ~50-Anmelder-Testlauf (VAL-02), 2-Tages-Educational-/Offer-Newsletter (VAL-03), Webinare/Book/Meetup/AI-Touchpoints (VAL-04), Post-Checkout-Upsells (VAL-05) & High-Ticket-Übergabe (VAL-06).\nNewsletter-Automation / Checkout-Upsells / CRM-Sales-Handover\nAutomatisierte Zusatzkäufe steigern CLV; 99 €-Käufer konvertieren in 5-stellige Deals.\nPhase 4Optimierung(Laufend)\n14-Tage-Shifting über TOFU/MOFU/BOFU & Abos (OPT-01), LP/Checkout A/B-Testing + 3-aus-20 Swap (OPT-02), Value-Ladder-CLV-Optimierung (OPT-03) & Backend-Conversion-Debugging (OPT-04).\nAds Manager / A/B-Testing / CRM-Umsatz-Audit\nGrenzkosten stabil <= Break-Even; Backend-Abschlussquote dauerhaft stark.\nPhase 5Skalierung(Ab Break-Even)\nKontrollierte Budget-Skalierung Richtung 10.000 €+/Monat (SCA-01), Retargeting-Pool- & Creative-Nachschub (SCA-02), Beratungs-Kapazitätsplanung (SCA-03) & Executive-ROI-Review (SCA-04).\nBudget-Scaling / Kapazitäts-Steuerung / Executive-Report\nCashflow-neutrale Skalierung (z. B. 10k € Spend -> 10k € Front-End + ~90k € Backend).\nTeil I: Refinancing-Fundament, Deep-Pain-Landingpage & Live-Dashboard (REF-01 bis REF-05)\nslavawagner.de\nSchritt (ID)\nWas konkret umgesetzt wird\nWo / System\nErgebnis (Definition of Done)\nREF-01Refinancing-Ökonomie\nFixierung der Grenzkosten-Kalkulation (z. B. 99 € Erstberatung -> max. 95 € CPA = >= 100 % Refinanzierung) sowie Backend-Skalierungsmodell für fünfstellige Haupttransaktionen.\nUnit-Economics-Modell\nKlares Break-Even-Ziel & Skalierungs-Business-Case (z. B. 10k -> 90k €).\nREF-02 / REF-03Deep-Pain Research & 20 Hebel\nWhite-Space-Marktanalyse, People Also Asked & Related Queries zur Herausarbeitung der tiefsten Schmerzpunkte und Traum-Endzustände. Erstellung von 20 Hebelwirkungen & Auswahl der Top 3 für das bezahlte Front-End-Offer.\nTransparency Center / PAA / 20er-Hebel-Matrix\n20 gerankte Hebelwirkungen + klares, kaufstarkes Front-End-Offer.\nREF-04Deep-Pain/Dream-State LP\nKonzeption und Umsetzung einer extrem tiefen Landingpage (Schmerzpunkte, Konsequenzen, Traum-Endzustand, Proof, Risiko-Umkehr) mit nahtlosem Online-Checkout (Calendly + Stripe/Payment).\nLandingpage + Calendly / Payment-Checkout\nHochkonvertierende Checkout-LP live; Kaufvorgang in < 90 Sekunden.\nREF-05Dashboard 'Am offenen Herzen'\nAufbau eines Echtzeit-Refinanzierungs-Dashboards: Ad Spend vs. Online-Checkout-Umsatz, Refinanzierungsquote (%), CPA je Checkout sowie Backend-Umsatz aus bezahlten Erstberatungen.\nGoogle Data Studio / Looker Studio\n100 % Transparenz über Cashflow-Deckung und Backend-Hebel in Echtzeit.\nTeil II: Full-Funnel Ads (TOFU / MOFU / BOFU) & Abo-Maximierung (FUN-01 bis FUN-05)\nslavawagner.de\nKalter Traffic kauft selten sofort ein bezahltes Produkt. Deshalb bauen wir eine zweigleisige Aufwärm- und Retargeting-Maschine, die konstant günstige warme Zielgruppen für Ihre BOFU-Checkout-Ads füllt:\nFunnel-Stufe (ID)\nKonkrete Umsetzung & Formate\nZielsetzung & Benchmark\nFUN-01: Instagram Ads Abo-Maximierung\nParalleler 1€-Massentest starker Beiträge/Reels, Budget-Shifting auf günstigste Follower-Gewinner & Aufbau warmer IG-Custom-Audiences für das Sales-Retargeting.\nWachsender,"
+    },
+    {
+      "id": "03-google-ads-lead-gen-840",
+      "number": 3,
+      "file": "03_Angebot_Google_Ads_Lead_Gen_840_slavawagner.docx",
+      "name": "Google Ads Leadgenerierung: Kampagnenbetreuung (monatlich)",
+      "shortName": "Google Ads Lead Gen Betreuung (840 €)",
+      "category": "Paid Search & PMax Lead Gen",
+      "deliveryMode": "Done-For-You Monatliche Kampagnenbetreuung",
+      "channels": [
+        "google-ads",
+        "pmax",
+        "search",
+        "ga4"
+      ],
+      "pricing": {
+        "setupNetEur": 0,
+        "setupGrossEur": 0,
+        "monthlyNetEur": 840.0,
+        "monthlyGrossEur": 999.6,
+        "vatRatePercent": 19,
+        "billingCycle": "monatlich",
+        "recommendedDuration": "1 Monat (monatlich verlängerbar)",
+        "cancellationTerms": "monatlich kündbar — keine Knebelverträge",
+        "priceNote": "Einstiegsfreundlicher Fixpreis inkl. Tracking-Fundament & AI Asset Creation"
+      },
+      "targetAudience": [
+        "B2B- & Dienstleistungsunternehmen, die planbare Google-Ads-Leads (Search & Performance Max) suchen",
+        "Unternehmen mit bestehendem oder neuem Offer, die sauberes Conversion-Tracking, Hockey-Stick-Werte & AI Assets brauchen",
+        "Kunden, die volle Transparenz im eigenen Google Ads Account & Looker Studio wünschen"
+      ],
+      "painsSolved": [
+        "Hohe CPLs, Streuverluste und schlechte Leadqualität in Google Ads / PMax",
+        "Fehlende Conversion-Wert-Hierarchie (Smart Bidding optimiert auf wertlose Klicks statt echte Deals)",
+        "Zu wenige getestete Anzeigen-Angles und fehlende 14-Tage-Budget-Shifting-Disziplin"
+      ],
+      "corePillars": [
+        "Tracking-Fundament & Hockey-Stick Conversion-Wert-Hierarchie (Micro -> Lead -> CRM-Deal)",
+        "Angles Detection, AI Asset Creation über 6 Copywriter-Einstiege & monatliche Super Ads",
+        "14-Tage Budget-Shifting, Ziel-ROAS-Tests & alle 15 ClickUp-SOP-Tasks (GA-01 bis GA-15)"
+      ],
+      "benchmarks": [
+        "Volle Account- & Looker-Studio-Transparenz",
+        "Monatlicher Angles -> Assets -> 14-Tage-Shifting Rhythmus"
+      ],
+      "idealWhen": {
+        "channel": "google-ads",
+        "minMonthlyBudgetEur": 840
+      },
+      "relatedSopIds": [
+        "01-conversion-value-hierarchy",
+        "02-angles-detection",
+        "03-ads-frameworks",
+        "04-massen-asset-testing",
+        "05-ai-assets-bulk-launch",
+        "06-budget-shifting"
+      ],
+      "keywords": [
+        "google ads",
+        "leadgenerierung",
+        "lead gen",
+        "pmax",
+        "performance max",
+        "search",
+        "conversion-wert",
+        "hockey-stick",
+        "roas",
+        "cpl",
+        "betreuung",
+        "840",
+        "angles",
+        "shifting"
+      ],
+      "sourceFile": "03_Angebot_Google_Ads_Lead_Gen_840_slavawagner.docx",
+      "fullDocumentExcerpt": "Google Ads Leadgenerierung: Kampagnenbetreuung (monatlich) // Conversion-Wert-Hierarchie & Angles-Assets-Shifting\n– Google Ads Lead-Generierung mit Conversion-Tracking, Hockeystick-Wertstaffelung & AI Asset Creation | Slava Wagner | USt-IdNr: DE370094146\nWie finden wir den Product-Market-Fit (PMF) bei einem neuen oder bestehenden Offer in Google Ads? PMF bedeutet, dass a) viele Leads zu einem wirtschaftlichen Preis generiert werden (Massenansatz), b) bei einer hohen Leadqualität (maximale inhaltliche Tiefe in den Anzeigen) und c) mit lückenlosem Umsatz-Tracking bis in den Vertrieb (Closers Calls). Dieses monatliche Betreuungspaket vereint das komplette Tracking-Fundament, strukturierte Angles Detection, AI-Asset-Rollouts, 14-Tage-Shifting und Ziel-ROAS-Tests.\nSystematik: Angles – Assets – Shifting\n1. Angles DetectionAuswertung von Wettbewerbsanzeigen, Bestandsinhalten und Trendmonitoring; Scoring aller Blickwinkel nach Conversion-Wahrscheinlichkeit für maximale inhaltliche Tiefe.\n2. AI Asset Creation & Super AdsErstellung von Texten, Creatives und AI-Anzeigenalternativen über 6 psychologische Copywriter-Einstiege, konsolidierter Bulk-Upload (Search & PMax) sowie monatliche Super-Ad-Rekombination.\n3. 14-Tage-Shifting & Ziel-ROASAlle 14 Tage datenbasiertes Budget-Shifting im Google Data Studio auf die stärksten Entitäten, kontinuierliche Ziel-ROAS-Tests auf der Hockeystick-Conversion-Wert-Hierarchie und Umsatz-Debugging.\nTeil I: Vorbereitung & Tracking-Fundament (GA-01 bis GA-06)\nslavawagner.de\nIn den ersten beiden Wochen wird ein sauberes Mess-, Zielgruppen- und Conversion-Wert-Fundament im Account etabliert:\nSchritt (ID)\nWas konkret umgesetzt wird\nWo / Tool\nErgebnis (Definition of Done)\nGA-01PMF-Benchmarks\nFestlegung realistischer Ziel-Benchmarks für Cost-per-Lead (CPL), Customer Acquisition Cost (CAC) und Kosten pro stattgefundenem Closers Call.\nKickoff / Benchmark-Audit\nVerbindliche Ziel-Korridore für die gesamte Kampagnensteuerung.\nGA-02Deal-Tracking (CRM)\nEinrichtung eines kostenlosen HubSpot-CRM (oder Anbindung Bestands-CRM) mit UTM- und GCLID-Zuordnung bis auf Kampagne, Ad Set und Einzelanzeige.\nHubSpot CRM / UTM & GCLID\nJeder Lead und Abschluss ist eindeutig auf die Anzeige zurückführbar.\nGA-03Conversion-Wert-Hierarchie\nAufbau der exponentiellen Hockeystick-Staffelung (Micro Conversions: Sitzungsdauer, Page-View-Throughs, CTA-/Formular-Klicks -> Macro Formular -> Offline-Conversions) für 'Conversion-Wert maximieren'.\nGA4 / GTM / Google Ads\nGoogle Ads Algorithmus lernt an echten Qualitäts- und Umsatzsignalen.\nGA-04GA4-Zielgruppen\nErstellung URL- und sitzungsdauerbasierter Ereignis-Zielgruppen in GA4; Übergabe als Zielgruppensignale in Performance Max und Beobachtung in Search.\nGA4 -> Google Ads Zielgruppen\nRetargeting- und Signallisten befüllen sich aktiv im Account.\nGA-05 / GA-06Data Studio & LP-Audit\nAufbau des Live-Google-Data-Studio-Dashboards (Google Ads, GA4, CRM) für das 14-Tage-Shifting sowie Conversion-Rate- & Copy-Audit Ihrer Landingpage mit konkreten Anpassungsvorschlägen.\nLooker Studio / LP-Audit\nLive-Reporting startklar + konkrete Hebel für höhere LP-Conversion-Rate.\nTeil II: Monatliche Angles Detection & AI Asset Creation (GA-07 bis GA-12)\nslavawagner.de\nSchritt (ID)\nTurnus\nKonkrete Umsetzung\nErwarteter Outcome\nGA-07 / GA-08Competitor Analysis, Angles & Trends\nMonatlich (Woche 1)\nSystematische Wettbewerbsanalyse, Bestandsinhalts-Audit, Angles Detection SOPs und Nachrichten-Trendmonitoring; Scoring nach Conversion-Wahrscheinlichkeit.\nPriorisierte Monats-Shortlist neuer, kaufstarker Angles & Abwandlungen.\nGA-09 / GA-10Asset Creation & 6 Copywriter-Einstiege\nMonatlich (Woche 1–2)\nErstellung vollständiger Texte & Creatives je Angle plus AI-Anzeigenalternativen über 6 psychologische Copywriter-Überschriftentypen (Vorteil, Dringlichkeit, Beweis, Paradox, Neugier, Einzigartigkeit).\nBreites, qualitativ tiefes Futter für maximales algorithmisches Lernen.\nGA-11Bulk-Rollout Search & PMax\nMonatlich (Woche 2)\nKonsolidierte Kampagnenerstellung und Bulk-Upload in Search und Performance Max mit Gebotsstrategie 'Conversion-Wert maximieren' auf Basis der AI Asset Library.\nSaubere Kampagnenstruktur ohne Daten-Zersplitterung live.\nGA-12Super Ad Batch\nMonatlich (ab 14-Tage-Daten)\nRekombination der erfolgreichsten Pain Points, Solution Frames, Headlines und Hooks aus den laufenden Tests zu neuen 'Super Ads'.\nWeitere Senkung des CPL durch Bündelung der stärksten Einzelelemente.\nTeil III: 14-Tage-Shifting, Ziel-ROAS-Tests & Umsatz-Debugging (GA-13 bis GA-15)\nslavawagner.de\nSteuerungs-Schritt (ID)\nTurnus\nWas genau optimiert & geprüft wird\nZiel-Wirkung\nGA-13: Google Data Studio 14-Tage-Budget-Shift\nAlle 14 Tage\nDatenbasierte Auswertung im Live-Dashboard: Pausieren schwacher Entitäten und konsequente Budget-Verlagerung auf die stärksten Kampagnen, Ad Sets, Targetings, Anzeigen, Angles und Frameworks.\nLaufende Senkung von CPL/CAC bei steigender Lead-Ausbeute.\nGA-14: Kontinuierliche Ziel-ROAS-Tests\nMonatlich / alle 14–21 Tage\nSystematische Ziel-ROAS-Schwellen-Tests in 'Conversion-Wert maximieren', um den Google-Algorithmus gezielt auf werthaltigere Leads und Conversions zu trainieren.\n+15 % bis +30 % höherer Conversion-Wert je eingesetztem Werbe-Euro.\nGA-15: Umsatz-Tracking & Closers-Call-Debugging\nMonatlich (Monatsende)\nAuswertung im CRM: Aus welcher Kampagne, welchem Targeting und welcher Anzeige kam wie viel realer Umsatz? Prüfung, ob im nachgelagerten Closers Call Anpassungen an der dreiteiligen Präsentation, Hebelpunkten oder Credibility-Kommunikation nötig sind.\nKlare Umsatz-Attribution & Schließung von Abschluss-Lücken im Vertrieb.\nTeil IV: Laufzeit & Konditionen\nslavawagner.de\n•  Alle 15 SOP-Tasks transparent gesteuert: Vom Tracking-Setup (GA-01–06) über monatliche Angles & AI Assets (GA-07–12) bis zu 14-Tage-Shifting, Ziel-ROAS und Umsatz-Debugging (GA-13–15).\n•  Maximale Flexibilität: Klare monatliche Abrechnung ohne langfristige Knebelverträge — volle Transparenz im eigenen Google Ads "
+    },
+    {
+      "id": "04-meta-ads-lead-gen",
+      "number": 4,
+      "file": "04_Angebot_Meta_Ads_Lead_Gen_slavawagner.docx",
+      "name": "Meta Ads AI Asset Setup für Leadgenerierung (monatlich)",
+      "shortName": "Meta Ads Lead Gen & CRM-Sync",
+      "category": "Paid Social Lead Gen",
+      "deliveryMode": "Done-For-You Monatliche Betreuung + CRM-Strecke",
+      "channels": [
+        "meta-ads",
+        "facebook",
+        "instagram",
+        "hubspot"
+      ],
+      "pricing": {
+        "setupNetEur": 0,
+        "setupGrossEur": 0,
+        "monthlyNetEur": 1260.0,
+        "monthlyGrossEur": 1499.4,
+        "vatRatePercent": 19,
+        "billingCycle": "monatlich",
+        "recommendedDuration": "monatlich",
+        "cancellationTerms": "monatlich kündbar — volles Account- & CRM-Eigentum",
+        "priceNote": "Inkl. kostenlosem HubSpot CRM Setup, Zapier-Sync & Calendly-Autoresponder"
+      },
+      "targetAudience": [
+        "B2B- & High-Ticket-Anbieter, die über Facebook & Instagram qualifizierte Entscheider-Leads generieren wollen",
+        "Unternehmen ohne automatisierte Lead-Strecke (Meta Instant Forms -> CRM -> Autoresponder -> Calendly)"
+      ],
+      "painsSolved": [
+        "Meta-Leads gehen im Alltag verloren, weil kein CRM-Sync und kein sofortiger Autoresponder existiert",
+        "Austauschbare Standard-Creatives im Feed statt Blue-Ocean-Angebotsdesign",
+        "Fehlende Entscheider-Ansprache (Decision Makers) und fehlendes 14-Tage-Leadstrecken-Debugging"
+      ],
+      "corePillars": [
+        "Nahtlose CRM- & Lead-Sync-Strecke (Meta Instant Forms + Zapier + kostenloses HubSpot CRM + Calendly-Autoresponder)",
+        "Blue Ocean Angebotsdesign & 6 psychologische AI-Copywriting-Headline-Typen",
+        "Decision-Maker-Targeting, 14-Tage-Shifting & alle 12 ClickUp-SOP-Tasks (META-01 bis META-12)"
+      ],
+      "benchmarks": [
+        "100% Eigentum an Werbeaccount, HubSpot-Pipeline, Zapier-Zaps & Creatives",
+        "Automatisierter Sofort-Kontakt nach Lead-Eintragung"
+      ],
+      "idealWhen": {
+        "channel": "meta-ads",
+        "minMonthlyBudgetEur": 1260
+      },
+      "relatedSopIds": [
+        "clickup-02-de-meta-ads-lead-gen"
+      ],
+      "keywords": [
+        "meta ads",
+        "facebook",
+        "instagram ads",
+        "instant forms",
+        "hubspot",
+        "crm",
+        "zapier",
+        "autoresponder",
+        "blue ocean",
+        "decision makers",
+        "leads",
+        "paid social"
+      ],
+      "sourceFile": "04_Angebot_Meta_Ads_Lead_Gen_slavawagner.docx",
+      "fullDocumentExcerpt": "Meta Ads AI Asset Setup für Leadgenerierung (monatlich) // Blue Ocean Design, Decision Makers & Lead-Sync\n– Meta Instant Forms · HubSpot CRM & Zapier-Autoresponder · 6 AI-Headline-Typen · 14-Tage-Shifting | Slava Wagner | USt-IdNr: DE370094146\nDieses monatliche Meta-Ads-Komplettpaket kombiniert unverwechselbares Blue-Ocean-Angebotsdesign, hochkonvertierendes AI-Copywriting über 6 psychologische Headline-Typen, gezieltes Entscheider-Targeting (Decision Makers) und eine lückenlose technische Leadstrecke über Meta Instant Forms, Zapier, kostenloses HubSpot CRM und automatisierte Calendly-Autoresponder — inklusive 14-tägigem Shifting und Leadstrecken-Debugging.\nDie 3 Leistungssäulen im Meta Ads Lead Gen\n1. Nahtlose CRM- & Lead-Sync-StreckeSauberes Meta-Account-Setup, kostenloses HubSpot CRM mit Verhaltens-Tracking & Nachfass-Aufgaben sowie automatischer Zapier-Sync + E-Mail-Autoresponder mit direktem Calendly-Terminlink.\n2. Blue Ocean Design & AI-HeadlinesDifferenzierung vom Einheitsbrei durch Blue Ocean Angebotsdesign, automatische AI-Copywriting-Headlines (6 psychologische Typen) und A/B-getestete Meta Instant Leadformulare.\n3. Decision Makers & 14-Tage-DebuggingPräzises Entscheidertargeting für B2B/Hochpreis, End-to-End-QA zum Go-Live, 14-tägiges Budget-Shifting auf Gewinner-Kombinationen und laufendes Debugging der Gesprächsanbahnung.\nTeil I: Account-, HubSpot-CRM- & Lead-Sync-Setup (META-01 bis META-03)\nslavawagner.de\nSchritt (ID)\nWas konkret eingerichtet wird\nSystem / Tool\nErgebnis (Definition of Done)\nMETA-01Meta-Account & Seite\nEinrichtung bzw. Prüfung von Meta Business Manager, Werbeaccount, Facebook-Unternehmensseite, Zahlungsmethode und Datenschutz-Verknüpfung für Lead Ads.\nMeta Business Manager\nVerifizierter, rechtssicherer Meta-Werbeaccount startklar.\nMETA-02HubSpot CRM Setup\nAufbau eines kostenlosen HubSpot-CRM-Accounts inkl. Website-Tracking-Code, Pipeline-Phasen und automatischen Nachfass-Aufgaben für jeden eingehenden Lead.\nHubSpot CRM (Free)\nAlle Meta-Leads laufen strukturiert in HubSpot ohne Excel-Chaos ein.\nMETA-03Zapier & Autoresponder\nEinrichtung des automatischen Lead-Syncings via Zapier (Free) -> sofortige Lead-Benachrichtigung + automatischer E-Mail-Autoresponder mit direktem Calendly-Buchungslink.\nZapier + Autoresponder + Calendly\nJeder Lead erhält binnen Sekunden eine Rückmeldung & Terminoption.\nTeil II: Blue Ocean Angebotsdesign, AI-Headlines & Instant Forms (META-04 bis META-06)\nslavawagner.de\nSchritt (ID)\nTurnus\nKonkrete Umsetzung\nErwarteter Outcome\nMETA-04Blue Ocean Angebotsdesign\nInitial + Monatliche Iteration\nKonzeption einer unverwechselbaren, greifbaren Angebotsdarstellung nach Blue Ocean Strategy (optional mit Bulk-AI-Trainingsdatensätzen), die sich klar von Standard-Agentur-Ads abhebt.\nHöhere Stop-Rate im Feed & klar spürbare Differenzierung.\nMETA-056 AI-Copywriting-Headline-Typen\nMonatlich\nErstellung und A/B-Test-Strukturierung von AI-Headlines über alle 6 psychologischen Typen: Paradox, Vorteil, Neugier, Beweis, Dringlichkeit und Einzigartigkeit.\nDeutlich mehr Leads bei gleichem Budget durch Gewinner-Headlines.\nMETA-06Leadformulare A/B-Tests\nInitial + Monatlich\nAufbau mehrerer Meta Instant Forms mit gezielten Qualifizierungsfragen, geschärfter Benennung des Anmeldegegenstands und A/B-Test-Varianten (optional Make/API-Automation).\nNiedrigerer CPL bei gleichzeitig höherer Lead-Qualität.\nTeil III: Decision Makers Targeting, Rollout & Leadstrecken-Debugging (META-07 bis META-12)\nslavawagner.de\nSchritt (ID)\nTurnus\nWas operativ umgesetzt wird\nZiel-Wirkung\nMETA-07 / META-08Decision Makers & Rollout\nWoche 2 (Launch) + laufend\nKonfiguration des Meta Decision Makers Targetings (kaufkräftige Entscheider / GF / B2B-Hochpreis) sowie sauberer Rollout der Kampagnen, Anzeigengruppen, Creatives & Instant Forms.\nHoher Anteil echter Entscheider bei wirtschaftlichem CPL.\nMETA-09End-to-End Test-Lead QA\nDirekt zum Go-Live\nVollständiger Funktionstest über das Meta Lead Ads Testing Tool: Formular -> Zapier -> HubSpot -> E-Mail-Benachrichtigung -> Autoresponder mit Calendly-Link.\n100 % verifizierter Lead-Fluss ohne Datenverlust ab Tag 1.\nMETA-1014-Tage-Shifting\nAlle 14 Tage\nSystematische Auswertung der A/B-Tests im Meta Ads Manager; Pausieren schwacher Varianten und Budget-Bündelung auf stärkste Kombination aus Targeting, Headline, Creative & Formular.\nKontinuierliche CPL-Optimierung im 14-Tage-Rhythmus.\nMETA-11 / META-12Leadstrecken-Debugging & Review\n14-tägig / Monatlich\nÜberwachung und Debugging von Autoresponder-Öffnungsraten & Gesprächsanbahnung plus Monats-Review (Meta + HubSpot-Pipeline) und Planung der nächsten Blue-Ocean-Testwelle.\nSteigende Terminbuchungen & planbare Deals in HubSpot.\nTeil IV: Laufzeit & Konditionen\nslavawagner.de\n•  Komplettes 12-Task-ClickUp-System: Alle Setup-, Creative-, Testing- und Debugging-Schritte (META-01 bis META-12) laufen nach verbindlichen SOPs.\n•  Volles Account- & CRM-Eigentum: Werbeaccount, HubSpot-Pipeline, Zapier-Zaps und getestete Creatives verbleiben vollständig in Ihrem Unternehmen.\nLaufzeit & Konditionen\nDauer: monatlich (monatlich kündbar)\nPreise für Endkunden der Agentur (Vorschlag)\nBetreuungskosten (monatlich): 1.260,00 €\nzuzüglich 19 % USt: 239,40 €\nGesamt (monatlich): 1.499,40 €"
+    },
+    {
+      "id": "05-instagram-abo-maximierung",
+      "number": 5,
+      "file": "05_Angebot_Instagram_Abo_Maximierung_slavawagner.docx",
+      "name": "Instagram Abo-Maximierung — 1€-Massentest-System, Follower-Kalkulation & Retargeting-Skalierung",
+      "shortName": "Instagram Abo-Maximierung (1€-Massentest)",
+      "category": "Social Audience & Retargeting Pool",
+      "deliveryMode": "Done-For-You Monatliche Betreuung",
+      "channels": [
+        "instagram",
+        "meta-ads"
+      ],
+      "pricing": {
+        "setupNetEur": 0,
+        "setupGrossEur": 0,
+        "monthlyNetEur": 840.0,
+        "monthlyGrossEur": 999.6,
+        "vatRatePercent": 19,
+        "billingCycle": "monatlich",
+        "recommendedDuration": "monatlich",
+        "cancellationTerms": "monatlich kündbar",
+        "priceNote": "Vorschlag — idealer Aufwärm- & Retargeting-Baustein für Lead-Gen & Refinancing"
+      },
+      "targetAudience": [
+        "Experten, Berater, Agenturen & Marken, die schnell planbare, zielgruppenrelevante Instagram-Follower aufbauen wollen",
+        "Werbetreibende, die einen günstigen warmen Retargeting-Pool für Lead-Gen oder Refinancing-Funnels brauchen"
+      ],
+      "painsSolved": [
+        "Blindes Bewerben einzelner Posts ohne klare Kosten-pro-Follower-Kalkulation",
+        "Zu kleine oder teure Retargeting-Audiences für Sales- & Lead-Kampagnen"
+      ],
+      "corePillars": [
+        "Risikominimierter 1€-Massentest über 10–20 starke Beiträge/Reels parallel (Ziel 'Dein Profil besuchen')",
+        "Manuelle 1–3-Tage-Kalkulation im Meta Werbeanzeigenmanager ('Follows auf Instagram')",
+        "Budget-Shifting auf den Gewinner-Post & Aufbau warmer Custom Audiences für Lead-Gen-Retargeting"
+      ],
+      "benchmarks": [
+        "~0,31–0,32 € real pro neuem Instagram-Abonnent (Benchmark)",
+        "Dauerhaft nutzbarer warmer Retargeting-Pool"
+      ],
+      "idealWhen": {
+        "channel": "instagram",
+        "minMonthlyBudgetEur": 840
+      },
+      "relatedSopIds": [
+        "clickup-03-de-instagram-abo-maximierung"
+      ],
+      "keywords": [
+        "instagram",
+        "follower",
+        "abo",
+        "abonnenten",
+        "reels",
+        "1 euro",
+        "massentest",
+        "retargeting",
+        "reichweite",
+        "markenaufbau",
+        "social proof"
+      ],
+      "sourceFile": "05_Angebot_Instagram_Abo_Maximierung_slavawagner.docx",
+      "fullDocumentExcerpt": "Instagram Abo-Maximierung // 1€-Massentest-System, Follower-Kalkulation & Retargeting-Skalierung\n– Planbares Follower-Wachstum (~0,31–0,32 € real/Abo) · Meta Werbeanzeigenmanager · Lead-Gen-Retargeting | Slava Wagner | USt-IdNr: DE370094146\nStatt mit hohen Einzelbudgets blind auf gut Glück Beiträge zu bewerben, nutzt dieses erprobte Instagram-Abo-Maximierungs-System einen risikominimierten 1€-Massentest über 10–20 Beiträge gleichzeitig, eine präzise manuelle 1–3-Tage-Kalkulation im Meta Werbeanzeigenmanager („Follows auf Instagram“) und gezieltes Budget-Shifting auf den stärksten Gewinner-Post — inklusive automatischer Nutzung der gewonnenen Follower & Interagierenden als kaufkräftige Retargeting-Audience für Ihre Lead-Gen- und Sales-Kampagnen.\nDas 3-Schritt-System der Instagram Abo-Maximierung\n1. 10–20 Beiträge à 1 €/Tag testenAuswahl von 10–20 starken Bildern oder Reels und parallele Bewerbung mit Ziel 'Dein Profil besuchen' für exakt 1 €/Tag über 1–3 Tage (Suggested Audience oder gezieltes Standort-/Custom-Targeting).\n2. Manuelle 1–3-Tage-KalkulationAuswertung im Meta Werbeanzeigenmanager über die benutzerdefinierte Spalte 'Follows auf Instagram': exakte Berechnung der Kosten pro Follower — inkl. Berücksichtigung der +30–40 % zusätzlichen Bonus-Follower im Profil.\n3. Budget-Shifting & Retargeting-PoolAlle Underperformer werden pausiert und das volle Tagesbudget (z. B. 10 €/Tag) auf den Gewinner-Post gebündelt (Real-Benchmark oft ~0,31–0,32 €/Abo). Alle neuen Follower füllen sofort Ihre Lead-Gen-Retargeting-Audiences.\nTeil I: Vorbereitung, Content-Auswahl & 1€-Massentest-Rollout (IG-01 bis IG-05)\nslavawagner.de\nSchritt (ID)\nWas konkret umgesetzt wird\nWo / Tool\nErgebnis (Definition of Done)\nIG-01Account- & Baseline-Check\nPrüfung des Instagram Professional Accounts, saubere Verknüpfung mit dem Meta Werbeanzeigenmanager sowie Dokumentation der Start-Followerzahl und Engagement-Baseline.\nInstagram + Meta Werbeanzeigenmanager\nVerifizierte Account-Verknüpfung & klare Vorher-Baseline dokumentiert.\nIG-0210–20 Beiträge selektieren\nSystematische Auswahl von 10–20 thematisch starken, kaufrelevanten Bildern und Reels aus Ihrem Feed für den parallelen Test-Batch.\nInstagram Feed / Reels\n10–20 repräsentative Content-Assets für den Testlauf bereit.\nIG-03Audience-Strategie\nFestlegung der optimalen Zielgruppen-Option: 'Suggested Audience' (Algorithmus sucht datenbasiert Zwillinge Ihrer bestehenden Follower) oder spezifisches Custom-/Standort-Targeting für Ihr Einzugsgebiet.\nInstagram Boost / Meta Targeting\nZielgruppe exakt auf Kundenprofil oder Zielregion abgestimmt.\nIG-041€-Massentest (1–3 Tage)\nParalleler Start aller 10–20 Beiträge mit Kampagnenziel 'Dein Profil besuchen' und striktem Budget von 1 €/Tag je Beitrag für 1–3 Tage (minimales Risiko: 10–20 €/Tag gesamt).\nInstagram 'Beitrag bewerben'\nAlle 10–20 Test-Posts sammeln gleichzeitig vergleichbare Echtzeitdaten.\nIG-05Custom Column Setup\nAnlage und Speicherung der benutzerdefinierten Spalten-Ansicht 'Follows auf Instagram' (inkl. Ad Spend & Kosten je Follow) im Meta Werbeanzeigenmanager.\nMeta Werbeanzeigenmanager -> Spalten\n1-Klick-Reporting zeigt exakt, welcher Post die günstigsten Follower bringt.\nTeil II: Kalkulation, Budget-Shifting & Retargeting-Skalierung (IG-06 bis IG-09)\nslavawagner.de\nSchritt (ID)\nTurnus\nOperativer Ablauf\nErwarteter Outcome\nIG-06Manuelle 1–3-Tage-Kalkulation\nNach 1–3 Tagen Testlauf\nAuswertung von Ad Spend vs. gemessenen 'Follows auf Instagram' im Werbeanzeigenmanager + Abgleich mit realem Follower-Zuwachs im Instagram-Profil (real typischerweise +30–40 % mehr Follower als getrackt).\nEindeutiger Gewinner-Post identifiziert (Real-Benchmark oft ~0,31–0,32 €/Abo).\nIG-07Underperformer pausieren & Shifting\nTag 3–4\nKonsequentes Pausieren aller schwächeren Beiträge; Verlagerung des gesamten Tagesbudgets (z. B. 10 €/Tag+) auf den Post mit den niedrigsten Kosten pro Follower.\nMaximales Follower-Wachstum pro eingesetztem Werbe-Euro.\nIG-08Retargeting-Brücke für Lead-Gen\nEinmalig + laufend\nEinrichtung von Meta Custom Audiences für Instagram-Konto-Interagierende, Profilbesucher und Follower — direkte Nutzung als hochprofitabler Retargeting-Pool für Lead-Gen- & Sales-Ads.\nStetig wachsender warmer Zielgruppen-Pool senkt CPL im Lead-Gen spürbar.\nIG-09Monatliche Fresh-Batch-Rotation\nMonatlich / bei steigendem CPA\nSchutz gegen Ad Fatigue: Jeden Monat treten 10–20 frische Beiträge im 1€-Massentest gegen den laufenden Gewinner an.\nDauerhaft niedrige Follower-Kosten (~0,30–0,50 € real) Monat für Monat.\nTeil III: Laufzeit & Konditionen\nslavawagner.de\n•  Schlanke, sofort messbare Wachstums-Routine: Alle 9 ClickUp-SOP-Tasks (IG-01 bis IG-09) laufen mit minimalem Werbebudget-Risiko und liefern ab der ersten Woche spürbares Follower-Wachstum.\n•  Perfekter Baustein für Lead-Gen & Refinancing: Der aufgebaute Instagram-Follower- und Interaktions-Pool steht Ihnen dauerhaft für Retargeting-, Sales- und Checkout-Kampagnen zur Verfügung.\nLaufzeit & Konditionen (Vorschlag — frei anpassbar)\nDauer: monatlich (monatlich kündbar)\nPreise für Endkunden der Agentur (Vorschlag)\nBetreuungskosten (monatlich): 840,00 €\nzuzüglich 19 % USt: 159,60 €\nGesamt (monatlich): 999,60 €"
+    },
+    {
+      "id": "06-youtube-shorts-1m-views-kit",
+      "number": 6,
+      "file": "06_Angebot_YouTube_Shorts_1M_Views_Kit_slavawagner.docx",
+      "name": "YouTube Shorts 1.000.000 Views Kit & Abonnenten-Maximierung",
+      "shortName": "YouTube Shorts 1M Views & Abo Kit",
+      "category": "YouTube Reach & Authority",
+      "deliveryMode": "Done-For-You Umsetzung + Done-With-You Inhouse-Transfer (2× Calls/Monat)",
+      "channels": [
+        "youtube",
+        "google-ads"
+      ],
+      "pricing": {
+        "setupNetEur": 0,
+        "setupGrossEur": 0,
+        "monthlyNetEur": 1260.0,
+        "monthlyGrossEur": 1499.4,
+        "vatRatePercent": 19,
+        "billingCycle": "monatlich",
+        "recommendedDuration": "monatlich",
+        "cancellationTerms": "monatlich kündbar",
+        "priceNote": "Inkl. 2× Monats-Calls, AI-Shorts-Toolstack & aller 12 ClickUp-SOP-Tasks (YT-01..YT-12)"
+      },
+      "targetAudience": [
+        "Unternehmen, Coaches, Berater & B2B-Marken, die maximale Sichtbarkeit & Autorität über YouTube Shorts aufbauen wollen",
+        "Teams, die gleichzeitig einen extrem günstigen YouTube-Viewer- & Abonnenten-Retargeting-Pool für Google Ads suchen"
+      ],
+      "painsSolved": [
+        "YouTube-Videos erreichen kaum organische Views oder nur irrelevante Zielgruppen",
+        "Fehlender systematischer Prozess für Ziel-CPM-Tests, Ziel-CPA-Abos und AI-Shorts-Produktion"
+      ],
+      "corePillars": [
+        "1.000.000 Views Fahrplan über algorithmus-optimierte YouTube Shorts Ads & monatliche Ziel-CPM-Tests",
+        "YouTube-Abonnenten-Maximierung über monatliche Ziel-CPA-Tests + wechselseitige GA4/Website-Retargeting-Brücke",
+        "AI-Shorts-Toolstack (TubeBuddy, Make, 2shorts AI, Gemini Pro Hook-Analysen) + 2× Monats-Calls für Inhouse-Transfer"
+      ],
+      "benchmarks": [
+        "1.000–2.000 zielgerichtete Views pro 1 € im Einzugsgebiet",
+        "Abonnenten Stufe 1 ~1,50 € -> Stufe 2 ~0,80 € in Google Ads (real im YouTube Studio deutlich günstiger)"
+      ],
+      "idealWhen": {
+        "channel": "youtube",
+        "minMonthlyBudgetEur": 1260
+      },
+      "relatedSopIds": [
+        "clickup-04-de-youtube-shorts-1m-views-kit"
+      ],
+      "keywords": [
+        "youtube",
+        "shorts",
+        "views",
+        "1 million",
+        "1m",
+        "abonnenten",
+        "cpm",
+        "cpa",
+        "video",
+        "tubebuddy",
+        "2shorts",
+        "autorität",
+        "reichweite"
+      ],
+      "sourceFile": "06_Angebot_YouTube_Shorts_1M_Views_Kit_slavawagner.docx",
+      "fullDocumentExcerpt": "YouTube Shorts 1.000.000 Views Kit & Abonnenten-Maximierung // Ziel-CPM, Ziel-CPA & AI-Shorts-Pipeline\n– 1.000–2.000 Views pro 1 € · Abos 1,50 € -> 0,80 € · TubeBuddy, Make, 2shorts AI & Gemini Pro | Slava Wagner | USt-IdNr: DE370094146\nZiel dieser monatlichen Betreuung ist es, YouTube-Shorts-Ads-Kampagnen so aufzusetzen, dass sie in Ihrem Einzugsgebiet etwa 1.000 bis 2.000 Aufrufe für 1 € generieren (klarer Fahrplan zu Ihren ersten 1.000.000 Kanal-Views), und parallel über die YouTube-Abonnenten-Maximierung neue Zielgruppen-Abonnenten für zunächst ca. 1,50 € und im zweiten Schritt ca. 0,80 € (gemessen in Google Ads; real im YouTube Studio deutlich mehr) aufzubauen — inklusive AI-Shorts-Toolstack, Gemini-Pro-Hook-Analysen und 2 monatlichen Strategie-/Review-Calls.\nDie 3 Leistungssäulen des YouTube-Wachstumssystems\n1. 1.000.000 Views Fahrplan (Ziel-CPM)Aufbau algorithmus-optimierter YouTube Shorts Ads mit monatlichen Ziel-CPM-Tests — für 1.000 bis 2.000 zielgerichtete Aufrufe pro 1 € in Ihrem Einzugsgebiet.\n2. Abonnenten-Maximierung (Ziel-CPA)Kampagnenziel 'YouTube-Abos & -Engagements' mit monatlichen Ziel-CPA-Tests (Stufe 1 ~1,50 € -> Stufe 2 ~0,80 €), gekoppelt mit Website-Besucher-Retargeting.\n3. AI-Toolstack, Gemini Pro & 2× CallsEinrichtung von TubeBuddy, Make & 2shorts AI (Shorts aus langen Videos), Gemini-Pro-Video-Auswertung für stärkere Copywriter-Hooks sowie 2 monatliche Calls für Inhouse-Transfer.\nTeil I: Kanal-Setup, AI-Toolstack & Retargeting-Brücke (YT-01 bis YT-03)\nslavawagner.de\nSchritt (ID)\nWas konkret eingerichtet wird\nSystem / Tool\nErgebnis (Definition of Done)\nYT-01Kanal-Verknüpfung & Benchmarks\nSaubere Verknüpfung zwischen YouTube Studio und Google Ads inkl. Fixierung der klaren Ziel-Korridore: 1.000–2.000 Views/1 € sowie Abos Stufe 1 ~1,50 € -> Stufe 2 ~0,80 €.\nYouTube Studio <-> Google Ads\nAlle Kanal-Signale fließen in Google Ads; klare KPI-Benchmarks stehen.\nYT-02YouTube-SEO & AI-Shorts-Toolstack\nBeratung und Einrichtung der skalierbaren Content-Pipeline aus langen Videos: TubeBuddy (SEO & Optimierung), Make-Automatisierung und 2shorts AI (DE & EN Kurzvideos).\nTubeBuddy + Make + 2shorts AI\nHoher Output an publikationsfertigen Shorts mit minimalem Zeitaufwand.\nYT-03Retargeting-Zielgruppen-Brücke\nAufbau wechselseitiger Zielgruppen im Google Ads Zielgruppenmanager: Website-Besucher (GA4) für die Abo-Maximierung UND YouTube-Viewer/Abonnenten für Lead-Gen-Retargeting.\nGoogle Ads Zielgruppenmanager + GA4\nVerbindung aus Brand-Building und direkter Lead-Gen-Verwertung aktiv.\nTeil II: YouTube Shorts Ads (1.000.000 Views Fahrplan) & Gemini Pro Hooks (YT-04 bis YT-06)\nslavawagner.de\nSchritt (ID)\nTurnus\nKonkrete Umsetzung\nZiel-Wirkung\nYT-04Shorts Ads 1M-Views-Kampagne\nWoche 2 (Launch)\nAufbau einer auf maximales algorithmisches Lernen ausgelegten YouTube-Shorts-Ads-Kampagne in Ihrem Einzugsgebiet als sauberer Fahrplan zu den ersten 1.000.000 Kanal-Views.\n1.000 bis 2.000 Aufrufe pro 1 € Werbebudget.\nYT-05Monatliche Ziel-CPM-Tests\nMonatlich\nSystematische monatliche Ziel-CPM-Teststufen zur Ausreizung der Maximalleistung bei minimalen Tausend-Kontakt-Preisen.\nDauerhaft minimaler CPM bei hoher Reichweiten-Effizienz.\nYT-06Gemini Pro Video- & Hook-Analyse\nMonatlich / vor Nachproduktion\nAuswertung Ihrer laufenden Shorts über Gemini Pro inkl. datenbasierter Copywriter-Hook-Vorschläge für die ersten 3 Sekunden (stärkere Einstiegssätze & höhere Retention).\nSpürbar höhere Zuschauerbindung und niedrigere View-/Abo-Kosten.\nTeil III: Abonnenten-Maximierung, 2× Monats-Calls & Inhouse-Transfer (YT-07 bis YT-12)\nslavawagner.de\nSchritt (ID)\nTurnus\nOperativer Ablauf\nErwarteter Outcome\nYT-07 / YT-08Abo-Maximierung & Ziel-CPA-Tests\nLaunch + Monatlich\nAufbau und monatliche Ziel-CPA-Optimierung mit dem Kampagnenziel 'YouTube-Abos und -Engagements' (inkl. Website-Retargeting) + monatlicher Abgleich Google Ads vs. echte Abos im YouTube Studio.\nStufe 1: ~1,50 €/Abo -> Stufe 2: ~0,80 €/Abo in Google Ads (real noch günstiger im YouTube Studio).\nYT-09Optional: Cross-Channel IG & TikTok\nBei Bedarf\nPrüfung und optionaler Ausbau derselben Abo-Maximierungs-Strategie auf Instagram Ads und TikTok Ads zur Multiplikation Ihrer warmen Retargeting-Pools.\nPlattformübergreifendes Brand-Building & größere Retargeting-Audiences.\nYT-10 / YT-112× Monats-Calls & Inhouse-Transfer\n2× pro Monat (Onboarding + Review)\nCall 1: Strategie, Systematik & Tool-Transfer (Shorts-1M-Mechanik, Abo-Maximierung, TubeBuddy, 2shorts AI). Call 2: Gemeinsamer Leistungs-Review (Google Ads + YouTube Studio) & schrittweise Inhouse-Integration.\nIhr Team beherrscht Strategie & Tools schrittweise selbstständig inhouse.\nYT-12Monatlicher Video-Refresh\nMonatlich\nEinbindung frischer High-Retention-Shorts aus 2shorts AI + Gemini Pro Hooks in den nächsten CPM- und CPA-Testzyklus.\nKeine Ad Fatigue; konstant starke Reichweiten- und Abo-Zahlen.\nTeil IV: Laufzeit & Konditionen\nslavawagner.de\n•  Done-for-You + Done-with-You: Ich implementiere die Kampagnen direkt im Account UND vermittle Ihnen in zwei monatlichen Calls die vollständige Strategie inkl. AI-Toolstack für den eigenständigen Aufbau im Unternehmen.\n•  Alle 12 ClickUp-SOP-Tasks (YT-01 bis YT-12): Transparent getaktet vom Kanal-Setup bis zum monatlichen CPM-/CPA-Testzyklus.\nLaufzeit & Konditionen\nDauer: monatlich (monatlich kündbar)\nPreise für Endkunden der Agentur (Vorschlag)\nBetreuungskosten (monatlich): 1.260,00 €\nzuzüglich 19 % USt: 239,40 €\nGesamt (monatlich): 1.499,40 €"
+    },
+    {
+      "id": "07-google-ads-ai-agent-consulting",
+      "number": 7,
+      "file": "07_Angebot_Google_Ads_AI_Agent_Use_Case_Consulting_slavawagner.docx",
+      "name": "Google Ads & AI Agent Use Case Consulting (6 Monate)",
+      "shortName": "Google Ads & AI Agent Consulting (420 €/Mo)",
+      "category": "AI Infrastructure & Team Enablement",
+      "deliveryMode": "Done-With-You Praxis-Coaching (3-Schritt-Monatstakt)",
+      "channels": [
+        "google-ads",
+        "microsoft-ads",
+        "ga4",
+        "bigquery",
+        "gsc"
+      ],
+      "pricing": {
+        "setupNetEur": 0,
+        "setupGrossEur": 0,
+        "monthlyNetEur": 420.0,
+        "monthlyGrossEur": 499.8,
+        "vatRatePercent": 19,
+        "billingCycle": "monatlich",
+        "recommendedDuration": "6 Monate",
+        "cancellationTerms": "monatlich kündbar — volle Plattform- & Code-Freiheit",
+        "priceNote": "Extrem attraktiver Einstieg für Inhouse-Teams & Agenturen zum Aufbau eigener AI-Infrastruktur"
+      },
+      "targetAudience": [
+        "Performance-Agenturen & Inhouse-Marketing-Teams, die eigene Google-Ads- & Microsoft-Ads-AI-Agents aufbauen wollen",
+        "Entscheider, die 56 Kampagnen-Agents, Custom MCP Server, 11 Strategy Skills & 53 AI-Asset-Pipelines produktiv nutzen wollen",
+        "Teams auf Google Antigravity CLI, Claude Code CLI, OpenAI Codex CLI oder GitHub Copilot CLI"
+      ],
+      "painsSolved": [
+        "Manuelle Routinearbeit im Kampagnenmanagement frisst Agentur-Margen und Inhouse-Kapazität",
+        "Unsicherheit beim technischen Aufbau von MCP Servern, API-Auth (Google Ads, GA4, BigQuery, GSC, Microsoft Ads) & Agent Swarms",
+        "Bedarf an neuen, differenzierten AI-Offers für die eigene Neukundengewinnung"
+      ],
+      "corePillars": [
+        "Fester 3-Schritt-Monatstakt: Planungs-Call (Woche 1) -> Umsetzung & PAUSED API-Uploads (Woche 2–3) -> Review-Call (Woche 4)",
+        "56 Kampagnenmanagement-Agents, Custom Google Ads MCP Server, 11 Lead-Gen Strategy Skills & 53 AI-Asset-Testing-Pipelines (inkl. 5-Persona Swarm & Super Ads)",
+        "Event Listener, Episodic Vector Memory, Thinking Agents & Ableitung eigener AI-Offers (AIC-01 bis AIC-16)"
+      ],
+      "benchmarks": [
+        "Lauffähig auf Antigravity CLI, Claude Code, Codex CLI & GitHub Copilot CLI",
+        "100% eigene unabhängige AI-Infrastruktur beim Kunden"
+      ],
+      "idealWhen": {
+        "wantsAiInfrastructure": true,
+        "minMonthlyBudgetEur": 420
+      },
+      "relatedSopIds": [
+        "clickup-05-de-google-ads-ai-agent-consulting",
+        "01-conversion-value-hierarchy",
+        "02-angles-detection",
+        "04-massen-asset-testing"
+      ],
+      "keywords": [
+        "ai agent",
+        "ki",
+        "consulting",
+        "inhouse",
+        "agentur",
+        "mcp",
+        "antigravity",
+        "claude code",
+        "codex",
+        "copilot",
+        "microsoft ads",
+        "bigquery",
+        "automatisierung",
+        "pipelines",
+        "swarm",
+        "420",
+        "coaching",
+        "infrastruktur"
+      ],
+      "sourceFile": "07_Angebot_Google_Ads_AI_Agent_Use_Case_Consulting_slavawagner.docx",
+      "fullDocumentExcerpt": "Google Ads & AI Agent Use Case Consulting (6 Monate) // Ziel-Infrastruktur, 56 Agents, Custom MCP & 53 Pipelines\n– Google Ads & Microsoft Ads Lead Gen SOPs · Claude Code / Codex / Antigravity CLI / Copilot CLI | Slava Wagner | USt-IdNr: DE370094146\nIn diesem 6-monatigen Use-Case-Consulting bauen wir Schritt für Schritt eine produktive Google-Ads- & Microsoft-Ads-AI-Agent-Infrastruktur direkt für Ihr Inhouse- oder Agentur-Team auf. Im festen monatlichen 3-Schritt-Takt (Planungs-Call -> operative Umsetzung & pausierte API-Uploads -> Review-Call) etablieren wir Core-Agents aus 56 Kampagnenmanagement-Agents, Ihren eigenen Google Ads MCP Server, strategische Skills aus 11 Lead-Gen-Strategien sowie 53 AI-Asset-Testing-Pipelines (inkl. 5-Persona Buying Center Swarm & Super Ads Rekombination) — und leiten daraus sogar neue, marktfähige AI-Offers für Ihre Neukundengewinnung ab.\nSystematik: Feste 3-Schritt-Monatsroutine im Consulting\n1. Strategie- & Planungs-Call (Woche 1)Gemeinsame Priorisierung der wichtigsten monatlichen AI-Use-Cases (Agents, Custom MCP Tools, Strategy Skills oder Asset-Testing-Pipelines) entlang Ihrer aktuellen Account-Engpässe.\n2. Umsetzung & PAUSED-Uploads (Woche 2–3)Konkrete Implementierung der besprochenen CLI-Agents und Skills (Claude Code, Codex, Antigravity CLI oder Copilot CLI) sowie kampagnenfertige Vorbereitung aller Uploads strikt auf 'pausiert'.\n3. Monats-Review & Next Steps (Woche 4)Transparente Auswertung der letzten Umsetzungen (Zeitersparnis, CPL-Wirkung, Datenqualität), Ableitung neuer AI-Offers für Landingpages/Ads und Planung des Folgemonats.\n6-Monats-Consulting-Roadmap auf einen Blick (AIC-01 bis AIC-16)\nConsulting-Modul\nZeitraum\nKernthemen & ClickUp SOP-IDs\nErwarteter Outcome\nModul 1Ziel-Infrastruktur & APIs\nMonat 1 (+ begleitend)\nCLI-Plattformwahl & 6-Monats-Use-Case-Roadmap (AIC-01), API-Auth für Google Ads, GA4, BigQuery, GSC & Microsoft Ads (AIC-02), Ableitung neuer AI-Offers für Landingpages & Ads (AIC-03).\nProduktive Multi-API-Basis + neue AI-Offers für Ihre Neukundengewinnung.\nModul 2Monatlicher 3-Schritt-Takt\nMonat 1–6 (monatlich)\nWoche 1 Planungs-Call (AIC-04) -> Woche 2–3 Umsetzung & pausierte Uploads (AIC-05) -> Woche 4 Review & nächste Schritte (AIC-06).\nVerlässlicher Umsetzungs-Takt ohne theoretische Endlos-Konzepte.\nModul 356 Core Agents & Custom MCP\nMonat 1–6 (stufenweise)\nKampagnenmanagement-Agents aus 56 Agents (AIC-07), eigener Google Ads MCP Server für Read & Mutate (AIC-08), Event Listener + Episodic Vector Memory (AIC-09), Thinking Agents 'Agents bauen Agents' (AIC-10).\nNatürliches Chatten mit dem Account & autonome Analyse-/Überwachungsschicht.\nModul 411 Strategy AI-Skills\nMonat 2–5\nAngles (Google & Microsoft Ads) + Ziel-ROAS-Tests (AIC-11), Multi-Dimension Budget-Shifts (AIC-12), Micro-Location 1km-Nadelkopf-Targeting bis 500 Radien (AIC-13), PMax 5er-Zielgruppensignal-Auskopplung (AIC-14).\nSpitzen-Strategien per CLI-Befehl statt tagelanger Handarbeit.\nModul 553 AI Ads Testing Pipelines\nMonat 2–6\n50 Business-Framework-Pipelines (Search & PMax) + 5-Persona Buying Center Predictive Swarm (AIC-15) sowie Winning Ads Agent für Super Ads Rekombination aus > 1.000 Assets (AIC-16).\nMassiv beschleunigter kreativer Test-Durchsatz bei deutlich niedrigerem CPL.\nTeil I: Ziel-Infrastruktur, 56 Core Agents, Custom MCP & Thinking Agents (AIC-01 bis AIC-10)\nslavawagner.de\nBaustein (ID)\nKonkrete Umsetzung im Consulting\nPlattform / Technologie\nNutzen für Ihr Team\nAIC-01 / AIC-02Plattform & APIs\nAuswahl Ihrer bevorzugten CLI-Umgebung (Claude Code CLI, Codex, Google Antigravity CLI oder GitHub Copilot CLI) + Anbindung von Google Ads API (PAUSED), GA4, BigQuery, GSC & Microsoft Ads.\nCLI + Google/Microsoft APIs + BigQuery\nEinheitlicher, sicherer Zugriff auf alle Daten- & Werbesysteme.\nAIC-03Neue AI-Offers\nVerpackung Ihrer neu gebauten Agents & Pipelines zu eigenen, marktfähigen Blue-Ocean-AI-Offers für Ihre Landingpages, Ads und Verkaufsgespräche.\nBlue Ocean AI-Offer-Packaging\nDirekter Neukunden-Hebel durch einzigartige AI-Kompetenz.\nAIC-0756 Core Agents\nSchrittweiser Aufbau und Praxistest zentraler Kampagnenmanagement-Agents: Reporting, Change History, Anomaly Detection, Scaling Checker, Keyword-/Placement-Hygiene.\n56 Google Ads CLI Agents\nStundenlange Routine-Prüfungen schrumpfen auf Minuten.\nAIC-08Eigener Google Ads MCP\nAufbau eines eigenen Google Ads MCP Servers für natürliche Chat-Abfragen (Reporting) UND sichere Mutate-Calls (Bulk-Uploads strikt auf 'pausiert').\nCustom MCP Server (Read + Mutate)\nDirektes Steuern & Abfragen des Accounts in natürlicher Sprache.\nAIC-09 / AIC-10Multi-Agent & Thinking Agents\nEvaluation und Konzeption eines daueraktiven Event Listeners mit Episodic Vector Memory (Vektordatenbank) sowie 'Thinking Agents' (Agents, die selbst neue Agents mit Approval-Gate bauen).\nEvent Listener + Vector DB + Meta-Loop\nZukunftssichere Ziel-Architektur auf absolutem Branchen-Spitzenniveau.\nTeil II: Strategische AI-Skills (11 Strategies) & 53 Testing Pipelines (AIC-11 bis AIC-16)\nslavawagner.de\nSkill / Pipeline (ID)\nTurnus\nFunktionsweise & Automatisierung\nPerformance-Hebel\nAIC-11: Angles (Google & MS Ads) + Ziel-ROAS\nMonatlich (ab Monat 2)\nAgent Skills für monatliche Angle-Anzeigenansprachen über 50 Frameworks (Google & Microsoft Ads) kombiniert mit strukturierten Ziel-ROAS-Testplänen.\nKonstanter PMF-Zufluss & höherer Conversion-Wert.\nAIC-12: Multi-Dimension Budget-Shifts\n14-tägig / Monatlich\nAutomatisierte Budget-Shift-Vorschläge über alle Performance-Dimensionen: Audiences, PLZ-Mikrolagen, Wochentage, Uhrzeiten, Geräte & Kampagnen.\nPräzise Streuverlust-Eliminierung ohne manuelle Pivot-Tabellen.\nAIC-13: 1km-Nadelkopf-Targeting (bis 500 Radien)\nBei B2B-/Regional-Fokus\nBulk-Rollout von bis zu 500 hyper-lokalen 1km-Nadelköpfen über die Google Ads API direkt auf B2B-Gewerbegebiete, Technologieparks, Messen & Top-Mikrolagen.\nLaser-scharfes Geo-Targeting auf kaufkräftige Hotspots.\nAIC-14: PMax 5er-Zielgruppensignal-Tests\nMonatlich (14-Tage-Zyklus)\nAu"
+    }
+  ]
+}

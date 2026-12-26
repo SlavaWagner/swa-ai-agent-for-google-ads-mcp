@@ -5,6 +5,8 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { createSwaGoogleAdsHubMcpServer, TOOL_NAMES } from '../src/mcp/server.js';
 import { AGENTS_CATALOG } from '../src/catalog/agentsCatalog.js';
 import { buildRemoteMcpRegistrationSpec } from '../src/installer/mcpConfigManager.js';
+import { loadSopsKnowledgeBase } from '../src/sops/sopEngine.js';
+import { loadOffersCatalog } from '../src/offers/negotiationEngine.js';
 
 const PORT = Number(process.env.PORT || 8080);
 const HOST = process.env.HOST || '0.0.0.0';
@@ -186,13 +188,18 @@ const server = http.createServer(async (req, res) => {
   const pathname = url.pathname;
 
   if (pathname === '/health' && req.method === 'GET') {
+    const sopKb = loadSopsKnowledgeBase();
+    const offerCat = loadOffersCatalog();
     sendJson(res, 200, {
       status: 'ok',
       service: 'swa-ai-agent-for-google-ads-mcp',
-      version: '1.2.0',
+      version: '1.3.0',
       transport: 'streamable-http',
       mode: 'remote',
       agentsSupported: AGENTS_CATALOG.length,
+      sopSuitesLoaded: sopKb.clickUpPortfolioSuites.length,
+      googleAdsStrategiesLoaded: sopKb.googleAdsStrategies.length,
+      offersLoaded: offerCat.offers.length,
       toolsRegistered: TOOL_NAMES.length
     });
     return;
@@ -205,18 +212,33 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/' && req.method === 'GET') {
     const baseUrl = resolvePublicBaseUrl(req);
     const mcpUrl = `${baseUrl}/mcp`;
+    const sopKb = loadSopsKnowledgeBase();
+    const offerCat = loadOffersCatalog();
     sendJson(res, 200, {
       name: 'SWA AI Agent for Google Ads MCP',
-      version: '1.2.0',
+      version: '1.3.0',
       transport: 'Streamable HTTP (MCP)',
       mcpEndpoint: mcpUrl,
       healthEndpoint: `${baseUrl}/health`,
       authRequired: Boolean(OPTIONAL_API_KEY),
+      modules: [
+        '7 SWA Google Ads AI Agent Systems + Official 2D System Circuits + Multi-Runtime Installer',
+        `Portfolio & Google Ads SOP Chat (${sopKb.clickUpPortfolioSuites.length} ClickUp Suites + ${sopKb.googleAdsStrategies.length} Google Ads Strategy Skills)`,
+        `Agent-to-Agent Needs Discovery, Offer Matching & Negotiation (${offerCat.offers.length} SWA Offers)`
+      ],
+      toolsRegistered: TOOL_NAMES,
       supportedAgents: AGENTS_CATALOG.map((a) => ({
         id: a.id,
         name: a.name,
         repoUrl: a.repoUrl,
         visualization: a.visualization
+      })),
+      offersSummary: offerCat.offers.map((o) => ({
+        id: o.id,
+        shortName: o.shortName,
+        monthlyNetEur: o.pricing.monthlyNetEur,
+        setupNetEur: o.pricing.setupNetEur,
+        cancellationTerms: o.pricing.cancellationTerms
       })),
       quickConnect: {
         claudeCode: buildRemoteMcpRegistrationSpec({ runtimeId: 'claude-code', remoteUrl: mcpUrl }),
